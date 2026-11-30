@@ -1,6 +1,6 @@
 # Privacy
 
-This page describes what Scenario for Unreal Engine sends, stores and keeps local, as of version 0.2.1. It was checked against the plugin's code.
+This page describes what Scenario for Unreal Engine sends, stores and keeps local, as of version 0.2.1. It was checked against the plugin's code. <!-- x-release-please-version -->
 
 ## Where the plugin connects
 
@@ -24,7 +24,7 @@ Sign-in also opens your browser on Scenario's sign-in page, and the sign-in pane
 - **Files you choose as inputs**: images, meshes, audio or video from your project or your disk, captures of the level viewport, and meshes exported for a 3D edit. They are uploaded only when you, or an agent connected to the editor, add them as an input. The upload's file name is built from the actor or asset name, and an exported mesh carries the names inside it.
 - **Workflow inputs and Prompt Spark text**, when you run them.
 - **Credit balance reads**, to show your balance and usage.
-- **A User-Agent header** on every request the plugin makes, in the form `ScenarioUnreal/0.2.1 (Unreal 5.8.0; Mac)`: plugin version, engine version and operating system family. It contains no personal or project data.
+- **A User-Agent header** on every request the plugin makes, in the form `ScenarioUnreal/0.2.1 (Unreal 5.8.0; Mac)`: plugin version, engine version and operating system family. It contains no personal or project data. <!-- x-release-please-version -->
 
 Scenario processes these under your Scenario account terms and privacy policy. Generated results and uploaded inputs are stored in your Scenario project, as they are when you use the web app.
 
@@ -79,7 +79,7 @@ With the environment variable `SCENARIO_NO_SPEND=1`, the plugin refuses every pa
 
 Off by default. After your first successful generation, the plugin asks once whether you want to share anonymous usage statistics; ignoring the question leaves it off. You can change the answer in Editor Preferences > Plugins > Scenario.
 
-Version 0.2.1 sends nothing even when you agree: no collection endpoint exists yet. The events the plugin is ready to send hold only these fields:
+Version 0.2.1 sends nothing even when you agree: no collection endpoint exists yet. The events the plugin is ready to send hold only these fields: <!-- x-release-please-version -->
 
 | Field | Example |
 |---|---|
@@ -87,6 +87,6 @@ Version 0.2.1 sends nothing even when you agree: no collection endpoint exists y
 | Lane and job kind | `3d`, and `model`, `workflow` or `prompt_spark` |
 | Job state | `success`, `failed` |
 | Who started it | `person`, `agent`, `script` or `recovered`, and the client's name: `Unreal Editor`, `Toolset Registry`, or the name an agent or script reports for itself, at most 64 characters |
-| Plugin version, engine version, OS family | `0.2.1`, `5.8.0`, `Mac` |
+| Plugin version, engine version, OS family | `0.2.1`, `5.8.0`, `Mac` <!-- x-release-please-version --> |
 
 Events never include prompts, file contents, asset, level or model names, team, project, job or asset ids, or credentials. This page will be updated before any endpoint is turned on.

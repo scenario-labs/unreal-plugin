@@ -57,7 +57,7 @@ The [Scenario MCP guide](docs/MCP_GUIDE.md) lists every tool and the permissions
 
 ## Requirements
 
-- Unreal Engine 5.6, 5.7 or 5.8 (Editor), on macOS or Windows. Version 0.2 is tested on macOS with Unreal 5.8; Windows and Unreal 5.6 and 5.7 are not tested yet.
+- Unreal Engine 5.6, 5.7 or 5.8 (Editor), on macOS or Windows. Releases are tested on macOS with Unreal 5.8; Windows and Unreal 5.6 and 5.7 are not tested yet.
 - A Scenario account: [app.scenario.com](https://app.scenario.com).
 
 ## Install

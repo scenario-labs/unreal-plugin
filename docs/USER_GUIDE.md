@@ -1,6 +1,6 @@
 # Scenario for Unreal Engine: user guide
 
-Version 0.2.1
+Version 0.2.1 <!-- x-release-please-version -->
 
 Scenario for Unreal Engine brings every Scenario model into the Unreal Editor: images, video, 3D, materials, audio and skies. Each request is priced before you send it, and each result lands as a native Unreal asset, placed in your level in one undo step. Agents such as Claude Code, Codex or Cursor drive the same features through the plugin's local Scenario MCP server.
 
@@ -260,7 +260,7 @@ Set `SCENARIO_NO_SPEND=1` in the editor's environment to check prices without ev
 
 Prompts and the files you choose as inputs go to Scenario. Only the three gameplay actors ship in a packaged game, and they send nothing. Details: [Privacy](PRIVACY.md).
 
-## 15. Limits in version 0.1
+## 15. Limits
 
 - macOS with Unreal 5.8 is the only tested setup. On Windows, and for Unreal 5.6 and 5.7, the installer compiles the plugin on your computer; those builds are not tested yet. Linux is not tested.
 - The Restyle lane captures the active level viewport only. Films made by the kit use cameras and Movie Render Queue.

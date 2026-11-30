@@ -1,0 +1,39 @@
+# Releasing
+
+Releases are made by release-please (`.github/workflows/release-please.yml`), as in the other Scenario plugins, with one difference: GitHub's runners have no Unreal Engine, so the release zip is built on a Mac by `tools/release/attach.sh`. Nobody edits version fields or `CHANGELOG.md`, creates a tag or publishes a release by hand.
+
+## How a release happens
+
+1. Pull requests are squash-merged with a Conventional Commit title (`commitlint.config.mjs`). That title is what the changelog says.
+2. On each push to `main`, release-please keeps one pull request open, **chore: release unreal-plugin X.Y.Z**. It sets the version in `.release-please-manifest.json` and in the version lines of `docs/USER_GUIDE.md` and `docs/PRIVACY.md` (marked `x-release-please-version`), and writes the entry in `CHANGELOG.md`. The workflow then sets `VersionName` and the whole number `Version` (`major * 10000 + minor * 100 + patch`, so 0.3.0 is 300) in `Plugins/Scenario/Scenario.uplugin`, in a second commit on that pull request: release-please cannot raise the number, and its JSON updater would rewrite the whole descriptor. Before 1.0, a `feat` raises the minor version and anything else the patch; a `Release-As: X.Y.Z` footer in a commit sets the version.
+3. Before merging it, check that `docs/PRIVACY.md` still describes what the plugin sends and stores: its version line claims it.
+4. Merging that pull request is the decision to release. The workflow creates a draft release `unreal-plugin-vX.Y.Z` targeting the release commit, and stops there.
+5. On a Mac with Unreal 5.8, from an up-to-date `main`, run `tools/release/attach.sh`. It finds the draft, checks out its commit in a separate worktree under `Build/release-X.Y.Z/`, runs `tools/build.sh --host` and `tools/test.sh`, packs `Scenario-X.Y.Z-UE5.8-Mac.zip` (`Plugins/Scenario/` only, without `Intermediate/`), writes `SHA256SUMS`, attaches both to the draft and starts the publish job.
+6. The publish job (the same workflow, run by hand with the tag) checks that the draft was made by the release App, that `Scenario.uplugin` at its commit has this version, and that every zip is listed in `SHA256SUMS` with its hash, holds `Plugins/Scenario/` only and carries the same version. It then publishes the draft, which creates the tag, and opens the next release pull request.
+
+While a draft waits for its zip, pushes to `main` open no release pull request: the workflow reports the waiting draft instead. The docs site rebuilds after the release commit, since it changes `Scenario.uplugin`.
+
+The tags `v0.2.0` and `v0.2.1` were made by hand before release-please; its tags are `unreal-plugin-vX.Y.Z`.
+
+## What it needs
+
+Set once by an administrator:
+
+- The release GitHub App installed on this repository, and the organization secrets `GH_ACTIONS_TOKEN_RETRIEVER_PUBLIC_REPO_CLIENT_ID` and `GH_ACTIONS_TOKEN_RETRIEVER_PUBLIC_REPO_PRIVATE_KEY` available to it (both already used by `project.yml`). Pull requests, drafts and tags are made with the App's token because GitHub starts no workflow from an event made with `GITHUB_TOKEN`: the release pull request would get no CI.
+- The `versioning` tag ruleset on `unreal-plugin-v*`, which only the App can bypass, as in the other plugins.
+- Immutable releases, once the first release made this way is published and checked: nothing is attached after the publish job.
+
+On the Mac: Unreal 5.8 (`$UE_ROOT`), and `gh` signed in with write access to this repository.
+
+## When something fails
+
+- **Build or tests fail in `attach.sh`:** nothing was attached. Fix the problem in a pull request to `main`, point the draft at the merged fix (`gh release edit unreal-plugin-vX.Y.Z --target <sha>`, with the fix named in the draft's notes, since no changelog entry will list it), move `Build/release-X.Y.Z/` away and run `attach.sh` again.
+- **The publish job fails its checks:** fix the files with `tools/release/attach.sh --no-publish` (move `Build/release-X.Y.Z/` away first), then rerun it with `gh workflow run release-please.yml --ref main -f tag=unreal-plugin-vX.Y.Z`.
+- **The release pull request was not reopened after a publish:** the next push to `main` opens it.
+
+## Check a release
+
+```sh
+gh release download unreal-plugin-vX.Y.Z --repo scenario-labs/unreal-plugin
+shasum -a 256 -c SHA256SUMS
+```
