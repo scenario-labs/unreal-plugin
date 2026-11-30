@@ -234,6 +234,7 @@ class CheckDraftTests(unittest.TestCase):
                 (target / path.name).write_bytes(path.read_bytes())
             return ""
         if args[:3] == ["api", "--method", "PATCH"]:
+            self.state = dict(self.state, draft=False)
             return ""
         raise AssertionError(args)
 
@@ -268,6 +269,13 @@ class CheckDraftTests(unittest.TestCase):
                 with self.assertRaises(release.ReleaseError):
                     self.check(f"out-{len(states)}", publish=True)
         self.assertEqual(self.published(), [])
+
+    def test_reports_a_change_during_the_publish(self):
+        replaced = dict(self.state, draft=False, assets=[dict(self.state["assets"][0], id=3), self.state["assets"][1]])
+        self.states = [self.state, self.state, self.state, replaced]
+        with self.assertRaisesRegex(release.ReleaseError, "is published, but"):
+            self.check(publish=True)
+        self.assertEqual(len(self.published()), 1)
 
     def test_refuses_a_file_unlike_the_draft(self):
         self.state["assets"][0]["digest"] = "sha256:" + "0" * 64

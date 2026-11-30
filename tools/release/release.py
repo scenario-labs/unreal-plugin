@@ -299,6 +299,9 @@ def check_draft(repo, tag, directory, run=gh, run_git=git, publish=False):
         if release_state(repo, draft["release_id"], run) != before:
             raise ReleaseError(f"{tag} changed after its check; run the publish job again")
         run(["api", "--method", "PATCH", f"repos/{repo}/releases/{draft['release_id']}", "-F", "draft=false", "--silent"])
+        # GitHub cannot publish on a condition, so an upload in the last round trip is caught here, loudly.
+        if release_state(repo, draft["release_id"], run) != dict(before, draft=False):
+            raise ReleaseError(f"{tag} is published, but its commit or files changed while it was published: check it by hand")
     return zips
 
 
