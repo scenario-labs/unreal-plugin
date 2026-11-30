@@ -1,6 +1,5 @@
 # Copyright (c) 2026 Scenario Inc. Licensed under the MIT License.
 """Tests of tools/release/release.py, with fake gh answers."""
-import base64
 import hashlib
 import json
 import pathlib
@@ -32,8 +31,21 @@ def descriptor(version_name="0.3.0", version=300):
     return f'{{\n\t"FileVersion": 3,\n\t"Version": {version},\n\t"VersionName": "{version_name}"\n}}\n'
 
 
-def package(root, version_name="0.3.0", version=300, platform="Mac"):
+SOURCES = {"Source/ScenarioCore/Private/A.cpp": b"// a\n", "Resources/Lanes.json": b"{}\n"}
+
+
+def tracked(sources=SOURCES):
+    """What tracked_files returns for a commit holding these files (and files BuildPlugin leaves out)."""
+    files = {path: release.blob_id(data) for path, data in sources.items()}
+    files.update({"Scenario.uplugin": "0" * 40, "Tests/Fixtures/x.json": "1" * 40, "Config/FilterPlugin.ini": "2" * 40})
+    return files
+
+
+def package(root, version_name="0.3.0", version=300, platform="Mac", sources=SOURCES):
     root = pathlib.Path(root)
+    for path, data in sources.items():
+        (root / path).parent.mkdir(parents=True, exist_ok=True)
+        (root / path).write_bytes(data)
     (root / f"Binaries/{platform}").mkdir(parents=True)
     (root / f"Binaries/{platform}/libScenarioCore.dylib").write_bytes(b"binary")
     (root / "Intermediate/Build").mkdir(parents=True)
@@ -128,7 +140,9 @@ class FilesTests(unittest.TestCase):
         with zipfile.ZipFile(self.build()) as archive:
             self.assertEqual(archive.namelist(), [
                 "Plugins/Scenario/Binaries/Mac/libScenarioCore.dylib",
+                "Plugins/Scenario/Resources/Lanes.json",
                 "Plugins/Scenario/Scenario.uplugin",
+                "Plugins/Scenario/Source/ScenarioCore/Private/A.cpp",
             ])
 
     def test_pack_needs_a_package(self):
@@ -167,6 +181,21 @@ class FilesTests(unittest.TestCase):
                 with self.assertRaises(release.ReleaseError):
                     release.check_zip(zip_path, "0.3.0")
 
+    def test_sources_of_the_release_commit(self):
+        self.sums(self.build())
+        self.assertEqual(len(release.check_files(self.dist, "0.3.0", tracked())), 1)
+        changed = dict(SOURCES, **{"Source/ScenarioCore/Private/A.cpp": b"// older\n"})
+        cases = {
+            "a changed file": changed,
+            "a missing file": {"Resources/Lanes.json": b"{}\n"},
+            "a file the commit lacks": dict(SOURCES, **{"Source/ScenarioCore/Private/Old.cpp": b"// gone\n"}),
+        }
+        for label, sources in cases.items():
+            with self.subTest(label):
+                zip_path = self.build(sources=sources)
+                with self.assertRaises(release.ReleaseError):
+                    release.check_zip(zip_path, "0.3.0", tracked())
+
     def test_needs_a_mac_zip(self):
         self.sums(self.build(name="Scenario-0.3.0-UE5.8-Win64.zip", platform="Win64"))
         with self.assertRaises(release.ReleaseError):
@@ -174,38 +203,86 @@ class FilesTests(unittest.TestCase):
 
 
 class CheckDraftTests(unittest.TestCase):
-    def fake(self, source, uplugin=descriptor()):
-        def run(args):
-            if args[0] == "api" and "releases" in args[1]:
-                return pages(draft())
-            if args[0] == "api" and "contents" in args[1]:
-                self.assertIn(f"ref={SHA}", args[1])
-                return base64.encodebytes(uplugin.encode()).decode()
-            if args[:2] == ["release", "download"]:
-                self.assertEqual(args[2], "unreal-plugin-v0.3.0")
-                target = pathlib.Path(args[args.index("--dir") + 1])
-                for path in pathlib.Path(source).iterdir():
-                    (target / path.name).write_bytes(path.read_bytes())
-                return ""
-            raise AssertionError(args)
-        return run
+    NAME = "Scenario-0.3.0-UE5.8-Mac.zip"
 
-    def test_checks_the_draft_and_its_files(self):
-        with tempfile.TemporaryDirectory() as tmp:
-            dist = pathlib.Path(tmp, "dist")
-            dist.mkdir()
-            name = "Scenario-0.3.0-UE5.8-Mac.zip"
-            release.pack(package(pathlib.Path(tmp, "pkg")), dist / name)
-            (dist / release.SUMS).write_text(
-                f"{hashlib.sha256((dist / name).read_bytes()).hexdigest()}  {name}\n", encoding="utf-8")
-            got = release.check_draft(REPO, "unreal-plugin-v0.3.0", pathlib.Path(tmp, "out"), self.fake(dist))
-            self.assertEqual(got, [name])
-            with self.assertRaises(release.ReleaseError):
-                release.check_draft(REPO, "unreal-plugin-v0.3.0", pathlib.Path(tmp, "out2"),
-                                    self.fake(dist, descriptor(version=3)))
-            for tag in ("unreal-plugin-v0.3.1", "v0.3.0", "unreal-plugin-v0.3.0; rm -rf /"):
-                with self.subTest(tag=tag), self.assertRaises(release.ReleaseError):
-                    release.check_draft(REPO, tag, pathlib.Path(tmp, "out3"), self.fake(dist))
+    def setUp(self):
+        self.tmp = tempfile.TemporaryDirectory()
+        self.addCleanup(self.tmp.cleanup)
+        self.dist = pathlib.Path(self.tmp.name, "dist")
+        self.dist.mkdir()
+        release.pack(package(pathlib.Path(self.tmp.name, "pkg")), self.dist / self.NAME)
+        data = (self.dist / self.NAME).read_bytes()
+        (self.dist / release.SUMS).write_text(f"{hashlib.sha256(data).hexdigest()}  {self.NAME}\n", encoding="utf-8")
+        self.state = {"draft": True, "tag_name": "unreal-plugin-v0.3.0", "target_commitish": SHA, "assets": [
+            {"id": 1, "name": self.NAME, "size": len(data), "updated_at": "t", "digest": "sha256:" + hashlib.sha256(data).hexdigest()},
+            {"id": 2, "name": release.SUMS, "size": (self.dist / release.SUMS).stat().st_size, "updated_at": "t", "digest": None},
+        ]}
+        self.states = []
+        self.calls = []
+        self.uplugin = descriptor()
+
+    def run_gh(self, args):
+        self.calls.append(args)
+        if args[0] == "api" and args[1].endswith("releases?per_page=100"):
+            return pages(draft())
+        if args[0] == "api" and args[1] == f"repos/{REPO}/releases/7":
+            return json.dumps(self.states.pop(0) if self.states else self.state)
+        if args[:2] == ["release", "download"]:
+            self.assertEqual(args[2], "unreal-plugin-v0.3.0")
+            target = pathlib.Path(args[args.index("--dir") + 1])
+            for path in self.dist.iterdir():
+                (target / path.name).write_bytes(path.read_bytes())
+            return ""
+        if args[:3] == ["api", "--method", "PATCH"]:
+            return ""
+        raise AssertionError(args)
+
+    def run_git(self, args):
+        if args[0] == "fetch":
+            self.assertEqual(args[-1], SHA)
+            return ""
+        if args[0] == "ls-tree":
+            return "".join(f"100644 blob {blob}\t{release.ROOT_IN_ZIP}{path}\0" for path, blob in tracked().items())
+        if args[0] == "show":
+            self.assertEqual(args[1], f"{SHA}:{release.UPLUGIN}")
+            return self.uplugin
+        raise AssertionError(args)
+
+    def check(self, out="out", tag="unreal-plugin-v0.3.0", publish=False):
+        return release.check_draft(REPO, tag, pathlib.Path(self.tmp.name, out), self.run_gh, self.run_git, publish)
+
+    def published(self):
+        return [call for call in self.calls if call[:3] == ["api", "--method", "PATCH"]]
+
+    def test_checks_then_publishes_the_same_release(self):
+        self.assertEqual(self.check(), [self.NAME])
+        self.assertEqual(self.published(), [])
+        self.assertEqual(self.check("out2", publish=True), [self.NAME])
+        self.assertEqual(self.published(), [["api", "--method", "PATCH", f"repos/{REPO}/releases/7", "-F", "draft=false", "--silent"]])
+
+    def test_refuses_a_changed_release(self):
+        replaced = dict(self.state, assets=[dict(self.state["assets"][0], id=3), self.state["assets"][1]])
+        for label, states in {"during the download": [self.state, replaced], "before publishing": [self.state, self.state, replaced]}.items():
+            with self.subTest(label):
+                self.states = list(states)
+                with self.assertRaises(release.ReleaseError):
+                    self.check(f"out-{len(states)}", publish=True)
+        self.assertEqual(self.published(), [])
+
+    def test_refuses_a_file_unlike_the_draft(self):
+        self.state["assets"][0]["digest"] = "sha256:" + "0" * 64
+        with self.assertRaises(release.ReleaseError):
+            self.check(publish=True)
+        self.assertEqual(self.published(), [])
+
+    def test_refuses_an_unsynced_commit_or_a_bad_tag(self):
+        self.uplugin = descriptor(version=3)
+        with self.assertRaises(release.ReleaseError):
+            self.check()
+        self.uplugin = descriptor()
+        for tag in ("unreal-plugin-v0.3.1", "v0.3.0", "unreal-plugin-v0.3.0; rm -rf /"):
+            with self.subTest(tag=tag), self.assertRaises(release.ReleaseError):
+                self.check(f"out-{len(tag)}", tag)
 
 
 if __name__ == "__main__":

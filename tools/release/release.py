@@ -12,15 +12,18 @@
                           is 300), keeping the descriptor's layout.
   pack PACKAGE ZIP        Zips a BuildPlugin package as Plugins/Scenario/,
                           without Intermediate/.
-  check-files DIR VERSION Checks the zips and SHA256SUMS in DIR.
-  check-draft TAG --dir D Checks the draft, its commit and its files (downloaded
-                          into D) before the publish job publishes it.
+  check-files DIR VERSION [--commit SHA]
+                          Checks the zips and SHA256SUMS in DIR, and with SHA
+                          that each zip was built from that commit.
+  check-draft TAG --dir D [--publish]
+                          Checks the draft, its commit and its files (downloaded
+                          into D); with --publish, then publishes that release
+                          if nothing changed since the check.
 
-gh runs with GH_TOKEN and GH_REPO from the environment. Errors print only this
+gh runs with GH_TOKEN and GH_REPO from the environment, git in this checkout. Errors print only this
 script's own messages: API answers and gh output may hold private data.
 """
 import argparse
-import base64
 import hashlib
 import json
 import os
@@ -45,18 +48,52 @@ DRAFT_FIELDS = (
 )
 
 
+REPO_ROOT = pathlib.Path(__file__).resolve().parents[2]
+# What BuildPlugin copies unchanged from the plugin's folder into the package.
+COPIED_DIRS = ("Source", "Resources", "Content")
+
+
 class ReleaseError(Exception):
     """A failed check. Its message is ours and safe to print."""
 
 
-def gh(args):
+def _run(tool, args):
     try:
-        done = subprocess.run(["gh", *args], capture_output=True, text=True, timeout=120, check=False)
+        done = subprocess.run([tool, *args], capture_output=True, text=True, timeout=300, check=False, cwd=REPO_ROOT)
     except (OSError, subprocess.TimeoutExpired) as error:
-        raise ReleaseError(f"gh {args[0]} could not run ({type(error).__name__})") from None
+        raise ReleaseError(f"{tool} {args[0]} could not run ({type(error).__name__})") from None
     if done.returncode != 0:
-        raise ReleaseError(f"gh {args[0]} failed with exit code {done.returncode}")
+        raise ReleaseError(f"{tool} {args[0]} failed with exit code {done.returncode}")
     return done.stdout
+
+
+def gh(args):
+    return _run("gh", args)
+
+
+def git(args):
+    return _run("git", args)
+
+
+def blob_id(data):
+    """Git's object id of a file's content, to compare a package with a commit without a checkout."""
+    return hashlib.sha1(b"blob %d\0" % len(data) + data).hexdigest()
+
+
+def tracked_files(sha, run=git):
+    """{path under Plugins/Scenario/: blob id} at a commit, fetched first if needed."""
+    if not SHA_RE.match(sha or ""):
+        raise ReleaseError("The release commit must be a full SHA")
+    run(["fetch", "--quiet", "--no-tags", "--depth=1", "origin", sha])
+    files = {}
+    for record in run(["ls-tree", "-r", "-z", sha, "--", ROOT_IN_ZIP]).split("\0"):
+        if not record:
+            continue
+        meta, path = record.split("\t", 1)
+        files[path[len(ROOT_IN_ZIP):]] = meta.split()[2]
+    if "Scenario.uplugin" not in files:
+        raise ReleaseError(f"The commit {sha} has no {UPLUGIN}")
+    return files
 
 
 def version_number(version_name):
@@ -147,7 +184,25 @@ def pack(package, zip_path):
     return len(files)
 
 
-def check_zip(zip_path, version):
+def check_sources(archive, name, tracked):
+    """The package's copied files are the commit's, byte for byte, and none is missing.
+
+    BuildPlugin copies Source/, Resources/ and Content/ unchanged, rewrites
+    Scenario.uplugin and adds Binaries/, so a zip built from another commit
+    differs in at least one source file.
+    """
+    entries = {entry[len(ROOT_IN_ZIP):]: entry for entry in archive.namelist() if not entry.endswith("/")}
+    for path, entry in sorted(entries.items()):
+        if path == "Scenario.uplugin" or path.startswith("Binaries/"):
+            continue
+        if tracked.get(path) != blob_id(archive.read(entry)):
+            raise ReleaseError(f"{name}: {path} is not the release commit's")
+    missing = sorted(path for path in tracked if path.split("/")[0] in COPIED_DIRS and path not in entries)
+    if missing:
+        raise ReleaseError(f"{name}: {len(missing)} files of the release commit are missing, such as {missing[0]}")
+
+
+def check_zip(zip_path, version, tracked=None):
     name = pathlib.Path(zip_path).name
     match = re.fullmatch(rf"Scenario-{re.escape(version)}-UE\d+\.\d+-(Mac|Win64)\.zip", name)
     if not match:
@@ -165,13 +220,18 @@ def check_zip(zip_path, version):
             descriptor = json.loads(archive.read(UPLUGIN).decode("utf-8-sig"))
         except KeyError:
             raise ReleaseError(f"{name}: no {UPLUGIN}") from None
+        if tracked is not None:
+            check_sources(archive, name, tracked)
     if descriptor.get("VersionName") != version or descriptor.get("Version") != version_number(version):
         raise ReleaseError(f"{name}: Scenario.uplugin is not version {version}")
     return match.group(1)
 
 
-def check_files(directory, version):
-    """Every zip is listed in SHA256SUMS with its hash, and SHA256SUMS lists nothing else."""
+def check_files(directory, version, tracked=None):
+    """Every zip is listed in SHA256SUMS with its hash, and SHA256SUMS lists nothing else.
+
+    With tracked (from tracked_files), every zip is also checked against the release commit.
+    """
     directory = pathlib.Path(directory)
     names = sorted(path.name for path in directory.iterdir() if path.is_file())
     zips = [name for name in names if name.endswith(".zip")]
@@ -192,21 +252,33 @@ def check_files(directory, version):
     for name in zips:
         if hashlib.sha256((directory / name).read_bytes()).hexdigest() != listed[name]:
             raise ReleaseError(f"{name} does not match its SHA-256 in {SUMS}")
-        platforms.add(check_zip(directory / name, version))
+        platforms.add(check_zip(directory / name, version, tracked))
     if "Mac" not in platforms:
         raise ReleaseError("No macOS zip")
     return zips
 
 
-def check_draft(repo, tag, directory, run=gh):
+RELEASE_FIELDS = "{draft, tag_name, target_commitish, assets: [.assets[] | {id, name, size, updated_at, digest}]}"
+
+
+def release_state(repo, release_id, run=gh):
+    """The release as checked: draft flag, tag, target and every asset's id, size and digest."""
+    return json.loads(run(["api", f"repos/{repo}/releases/{release_id}", "--jq", RELEASE_FIELDS]))
+
+
+def check_draft(repo, tag, directory, run=gh, run_git=git, publish=False):
+    """Checks the draft and its files; with publish, publishes that same release if nothing changed since."""
     if not TAG_RE.match(tag or ""):
         raise ReleaseError("The tag must be unreal-plugin-vX.Y.Z")
     draft = find_draft(repo, run)
     if draft["found"] != "true" or draft["tag_name"] != tag:
         raise ReleaseError(f"{tag} is not the release draft")
     version = tag[len(PREFIX):]
-    content = run(["api", f"repos/{repo}/contents/{UPLUGIN}?ref={draft['sha']}", "--jq", ".content"])
-    descriptor = json.loads(base64.b64decode(content).decode("utf-8-sig"))
+    before = release_state(repo, draft["release_id"], run)
+    if before.get("draft") is not True or before.get("tag_name") != tag or before.get("target_commitish") != draft["sha"]:
+        raise ReleaseError(f"{tag} changed while being checked")
+    tracked = tracked_files(draft["sha"], run_git)
+    descriptor = json.loads(run_git(["show", f"{draft['sha']}:{UPLUGIN}"]).lstrip("\ufeff"))
     if descriptor.get("VersionName") != version or descriptor.get("Version") != version_number(version):
         raise ReleaseError(f"Scenario.uplugin at the release commit is not version {version}")
     directory = pathlib.Path(directory)
@@ -214,7 +286,20 @@ def check_draft(repo, tag, directory, run=gh):
     if any(directory.iterdir()):
         raise ReleaseError(f"{directory} must be empty")
     run(["release", "download", tag, "--repo", repo, "--dir", str(directory)])
-    return check_files(directory, version)
+    if release_state(repo, draft["release_id"], run) != before:
+        raise ReleaseError(f"{tag} changed while its files were downloaded")
+    for asset in before["assets"]:
+        data = (directory / asset["name"]).read_bytes()
+        digest = asset.get("digest")
+        if len(data) != asset["size"] or (digest and digest != "sha256:" + hashlib.sha256(data).hexdigest()):
+            raise ReleaseError(f"{asset['name']} does not match the draft's file")
+    zips = check_files(directory, version, tracked)
+    if publish:
+        # The release published is the one checked, by id, with the same commit and files.
+        if release_state(repo, draft["release_id"], run) != before:
+            raise ReleaseError(f"{tag} changed after its check; run the publish job again")
+        run(["api", "--method", "PATCH", f"repos/{repo}/releases/{draft['release_id']}", "-F", "draft=false", "--silent"])
+    return zips
 
 
 def write_outputs(outputs):
@@ -240,9 +325,11 @@ def main(argv=None):
     files = commands.add_parser("check-files")
     files.add_argument("dir")
     files.add_argument("version")
+    files.add_argument("--commit")
     draft = commands.add_parser("check-draft")
     draft.add_argument("tag")
     draft.add_argument("--dir", required=True)
+    draft.add_argument("--publish", action="store_true")
     args = parser.parse_args(argv)
     try:
         if args.command == "find-draft":
@@ -252,9 +339,11 @@ def main(argv=None):
         elif args.command == "pack":
             print(f"{pack(args.package, args.zip)} files in {pathlib.Path(args.zip).name}")
         elif args.command == "check-files":
-            print("Checked: " + ", ".join(check_files(args.dir, args.version)))
+            tracked = tracked_files(args.commit) if args.commit else None
+            print("Checked: " + ", ".join(check_files(args.dir, args.version, tracked)))
         else:
-            print("Checked: " + ", ".join(check_draft(os.environ.get("GH_REPO"), args.tag, args.dir)))
+            zips = check_draft(os.environ.get("GH_REPO"), args.tag, args.dir, publish=args.publish)
+            print(("Published: " if args.publish else "Checked: ") + ", ".join(zips))
     except ReleaseError as error:
         print(f"::error::{error}", file=sys.stderr)
         return 1

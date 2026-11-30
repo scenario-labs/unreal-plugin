@@ -46,7 +46,8 @@ git -C "$ROOT" fetch --quiet origin "$sha"
 git -C "$ROOT" worktree add --quiet --detach "$work" "$sha"
 trap 'git -C "$ROOT" worktree remove --force "$work"' EXIT
 
-(cd "$work" && tools/build.sh --host && tools/test.sh)
+# The tests run in the release worktree, whatever SCENARIO_TEST_PROJECT the shell has.
+(cd "$work" && tools/build.sh --host && SCENARIO_TEST_PROJECT="$work/ScenarioHost.uproject" tools/test.sh)
 
 packages=("$work"/Build/Scenario-"$version"-UE*)
 if [ "${#packages[@]}" -ne 1 ] || [ ! -d "${packages[0]}" ]; then
@@ -57,7 +58,7 @@ engine="${packages[0]##*-UE}"
 zip="Scenario-$version-UE$engine-Mac.zip"
 python3 "$RELEASE_PY" pack "${packages[0]}" "$dist/$zip"
 (cd "$dist" && shasum -a 256 "$zip" > SHA256SUMS && cat SHA256SUMS)
-python3 "$RELEASE_PY" check-files "$dist" "$version"
+python3 "$RELEASE_PY" check-files "$dist" "$version" --commit "$sha"
 
 gh release upload "$tag" "$dist/$zip" "$dist/SHA256SUMS" --clobber --repo "$REPO"
 echo "Attached $zip and SHA256SUMS to the draft."
