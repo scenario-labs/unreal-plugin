@@ -127,6 +127,14 @@ compile the plugin with RunUAT BuildPlugin for the Unreal version a project
 uses and install it into `<Project>/Plugins/Scenario`. Windows PowerShell 5.1
 runs the Windows one (keep it ASCII); macOS's bash 3.2 runs the other.
 
+The docs site (`tools/build_site.py`, `docs/site/`) is published to GitHub
+Pages, and `unreal.scenario.com` serves it through the Vercel project in
+`tools/site_proxy/`: `vercel.json` forwards every path to Pages, and
+`middleware.ts` redirects `/download/latest` to the latest release's macOS zip
+and counts that download in PostHog (anonymous, set up in `pages.yml`).
+`tools/site_proxy/` holds those two files only: Vercel would serve any other
+file there instead of forwarding its path.
+
 ## Spending rules
 
 Every change keeps them. They are enforced in `FScenarioSession` and
@@ -162,6 +170,7 @@ tools/test.sh [filter]         # automation tests headless (default filter: Scen
 python3 tools/lint.py          # headers, em dashes, JSON files, skill frontmatter, secrets
 python3 -m unittest discover -s tools/tests   # tests of the Python tools
 uv run --no-project --with markdown==3.10.3 python tools/build_site.py --output <dir>
+node --test "tools/tests/*.test.js"           # the unreal.scenario.com proxy (Node from .nvmrc)
 python3 tools/contract_check.py               # free live check, needs a test key
 ./Install-macOS.command --project <file.uproject> --yes   # the macOS installer, without dialogs
 ```
@@ -175,10 +184,10 @@ authorization for the project and budget first.
 
 | Workflow | When | What |
 | --- | --- | --- |
-| `ci.yml` | pull requests, `main` | `lint`, `tools` (Python tests), `site` (docs build), `installer` (`Install-Windows.bat` on Windows against a stand-in engine); `ci-ok` requires all four |
+| `ci.yml` | pull requests, `main` | `lint`, `tools` (Python tests), `site` (docs build, its download files, the `tools/site_proxy` tests), `installer` (`Install-Windows.bat` on Windows against a stand-in engine); `ci-ok` requires all four |
 | `contract.yml` | weekly, PRs changing `ScenarioCore/` or the tool | `tools/contract_check.py` with `SCENARIO_NO_SPEND=1`, 0 CU (test key secrets; skipped with a warning without them) |
 | `links.yml` | weekly, docs PRs | links in Markdown (except the generated `CHANGELOG.md`) |
-| `pages.yml` | `main` when docs change | builds the docs site and deploys it to GitHub Pages |
+| `pages.yml` | `main` when docs change, after each `release-please` run | builds the docs site with `download/latest` for the latest published release and deploys it to GitHub Pages, which unreal.scenario.com serves |
 | `pr-name.yml` | pull requests | `pr-title`: the PR title against `commitlint.config.mjs` |
 | `commitlint.yml` | pull requests | `commits`: every commit the PR adds, same config |
 | `project.yml` | non-draft PRs, when opened, reopened or marked ready (not Dependabot's) | adds them to the Plugins project (31) |

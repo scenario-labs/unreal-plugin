@@ -2,7 +2,7 @@
 # Copyright (c) 2026 Scenario Inc. Licensed under the MIT License.
 """Build the docs site: the handbook and its companion pages, one HTML page each.
 
-Usage: uv run --no-project --with markdown==3.10.3 python tools/build_site.py --output DIR [--docs DIR]
+Usage: uv run --no-project --with markdown==3.10.3 python tools/build_site.py --output DIR [--docs DIR] [--release FILE]
 
 Pages (Markdown in docs/, or in --docs for a trial build):
   USER_GUIDE.md       -> index.html            (the handbook, with the install steps)
@@ -14,8 +14,15 @@ Every page shares docs/site/template.html, with docs/site/site.css and the
 page script docs/site/handbook.js (the in-page finder) inlined. Links between these Markdown files
 become links between the pages; links to other repository files point at
 GitHub; images stay local (docs/images/ is copied to images/). The version and
-description come from Plugins/Scenario/Scenario.uplugin. Download links point
-at the GitHub releases.
+description come from Plugins/Scenario/Scenario.uplugin.
+
+The Download button links download/latest. With --release (GitHub's answer for
+the latest release, as `gh api repos/OWNER/REPO/releases/latest` prints it),
+download/latest.json names that release's macOS zip, which the Vercel
+middleware of unreal.scenario.com (tools/site_proxy/) redirects to and counts,
+and download/latest/index.html redirects to the same zip where the middleware
+does not run (the GitHub Pages address). Without a release that has the zip,
+both send people to the releases page.
 """
 import argparse
 import html
@@ -24,8 +31,6 @@ import pathlib
 import re
 import shutil
 import sys
-
-import markdown
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 REPO = "https://github.com/scenario-labs/unreal-plugin"
@@ -40,6 +45,24 @@ PAGES = [
     ("TROUBLESHOOTING.md", "troubleshooting.html", "Troubleshooting"),
 ]
 LINK_RE = re.compile(r"(!?)\]\((?!https?://|#|mailto:)([^)\s]+)\)")
+# Release tags (v0.2.1 before release-please, unreal-plugin-v0.3.0 after) and
+# the macOS zip tools/build.sh packages for one engine version. The middleware
+# in tools/site_proxy/middleware.ts checks latest.json against the same forms.
+TAG_RE = re.compile(r"^(?:unreal-plugin-)?v(\d+\.\d+\.\d+)$")
+ASSET_RE = re.compile(r"^Scenario-(\d+\.\d+\.\d+)-UE(\d+)\.(\d+)-Mac\.zip$")
+LATEST_PAGE = """<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="robots" content="noindex">
+  <meta http-equiv="refresh" content="0; url={url}">
+  <title>Download Scenario for Unreal Engine</title>
+</head>
+<body>
+  <p><a href="{url}">{label}</a></p>
+</body>
+</html>
+"""
 INSTALL = """<h2 id="install">Install</h2>
 <p><strong>macOS with Unreal 5.8:</strong> the release zip.</p>
 <ol>
@@ -98,8 +121,46 @@ def rewrite_links(text: str, docs: pathlib.Path) -> str:
     return LINK_RE.sub(target, text)
 
 
+def latest_download(release: dict) -> dict | None:
+    """The macOS zip of a published release: version, tag, asset name and URL, or None without one.
+
+    The zip must carry the tag's version; with zips for several engine
+    versions, the newest engine wins.
+    """
+    tag = release.get("tag_name")
+    found = TAG_RE.match(tag) if isinstance(tag, str) else None
+    if not found or release.get("draft") or release.get("prerelease"):
+        return None
+    version = found.group(1)
+    zips = []
+    for asset in release.get("assets") or []:
+        name = asset.get("name") if isinstance(asset, dict) else None
+        match = ASSET_RE.match(name) if isinstance(name, str) else None
+        if match and match.group(1) == version and asset.get("state", "uploaded") == "uploaded":
+            zips.append(((int(match.group(2)), int(match.group(3))), name))
+    if not zips:
+        return None
+    name = max(zips)[1]
+    return {"version": version, "tag": tag, "asset": name, "url": f"{REPO}/releases/download/{tag}/{name}"}
+
+
+def write_download(output: pathlib.Path, latest: dict | None) -> None:
+    """download/latest.json for the middleware, and download/latest/index.html for the Pages address."""
+    folder = output / "download"
+    (folder / "latest").mkdir(parents=True, exist_ok=True)
+    fields = {key: (latest or {}).get(key, "") for key in ("version", "tag", "asset")}
+    (folder / "latest.json").write_text(json.dumps(fields, indent=2) + "\n", encoding="utf-8")
+    url = latest["url"] if latest else f"{REPO}/releases"
+    label = f"Download Scenario for Unreal Engine {latest['version']}" if latest else "Scenario for Unreal Engine releases"
+    page = LATEST_PAGE.format(url=html.escape(url), label=html.escape(label))
+    (folder / "latest" / "index.html").write_text(page, encoding="utf-8")
+
+
 def render(source: pathlib.Path, docs: pathlib.Path) -> tuple[str, str, list]:
     """Title (the first # heading), HTML body and the contents (each h2 with its h3s) of one Markdown page."""
+    # Imported here, so the tests of the download files need no markdown package.
+    import markdown
+
     text = source.read_text(encoding="utf-8")
     title_match = re.match(r"\A\s*# ([^\n]+)\n+", text)
     title = title_match.group(1).strip() if title_match else source.stem.replace("_", " ").title()
@@ -130,7 +191,7 @@ def title_html(title: str) -> str:
     return f"{html.escape(head)}: <em>{html.escape(tail)}</em>" if sep else html.escape(title)
 
 
-def build(output: pathlib.Path, docs: pathlib.Path) -> None:
+def build(output: pathlib.Path, docs: pathlib.Path, release: dict | None = None) -> None:
     if output.exists() and any(output.iterdir()):
         raise SystemExit(f"{output} is not empty")
     missing = [source for source, _, _ in PAGES if not (docs / source).is_file()]
@@ -148,6 +209,8 @@ def build(output: pathlib.Path, docs: pathlib.Path) -> None:
     style, script = inline("site.css", "style"), inline("handbook.js", "script")
     releases = f"{REPO}/releases"
     hero = (output / "images/studio.png").is_file()
+    latest = latest_download(release or {})
+    write_download(output, latest)
 
     for source, page, label in PAGES:
         title, content, contents = render(docs / source, docs)
@@ -166,7 +229,7 @@ def build(output: pathlib.Path, docs: pathlib.Path) -> None:
                 f'<p class="lead">{html.escape(description)}</p>\n'
                 f'<section class="panel" aria-labelledby="download">\n'
                 f'  <p class="eyebrow" id="download">Latest release</p>\n'
-                f'  <a class="button" href="{releases}/latest">Download {html.escape(version)}</a>\n'
+                f'  <a class="button" href="download/latest">Download {html.escape(latest["version"] if latest else version)}</a>\n'
                 f'  <dl>\n'
                 f'    <dt>Unreal Engine</dt><dd>{ENGINES}, editor plugin in C++</dd>\n'
                 f'    <dt>License</dt><dd>MIT</dd>\n'
@@ -197,7 +260,7 @@ def build(output: pathlib.Path, docs: pathlib.Path) -> None:
         rendered = re.sub(r"{{\s*(\w+)\s*}}", lambda m: slots[m.group(1)], template)
         (output / page).write_text(rendered, encoding="utf-8")
     (output / ".nojekyll").write_text("")
-    print(f"site {version}: {len(PAGES)} pages in {output}")
+    print(f"site {version}: {len(PAGES)} pages in {output}; download/latest: {latest['asset'] if latest else 'the releases page'}")
 
 
 def main() -> int:
@@ -205,8 +268,11 @@ def main() -> int:
     parser.add_argument("--output", type=pathlib.Path, required=True)
     parser.add_argument("--docs", type=pathlib.Path, default=ROOT / "docs",
                         help="folder holding the Markdown pages (default: docs/), for trial builds")
+    parser.add_argument("--release", type=pathlib.Path,
+                        help="GitHub's JSON for the latest release, which download/latest points at")
     args = parser.parse_args()
-    build(args.output.resolve(), args.docs.resolve())
+    release = json.loads(args.release.read_text(encoding="utf-8")) if args.release else None
+    build(args.output.resolve(), args.docs.resolve(), release if isinstance(release, dict) else None)
     return 0
 
 
