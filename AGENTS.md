@@ -127,6 +127,16 @@ compile the plugin with RunUAT BuildPlugin for the Unreal version a project
 uses and install it into `<Project>/Plugins/Scenario`. Windows PowerShell 5.1
 runs the Windows one (keep it ASCII); macOS's bash 3.2 runs the other.
 
+The docs site (`tools/build_site.py`, `docs/site/`) is published to GitHub
+Pages, and `unreal.scenario.com` serves it through the Vercel project in
+`tools/site_proxy/`: `vercel.json` forwards every path to Pages, and
+`middleware.ts` redirects `/download/latest` to the latest release's zip for
+the visitor's system (Windows or macOS, newest Unreal version) and
+`/download/latest/UE<x.y>-<Win64|Mac>` to that zip, and counts the download in
+PostHog (anonymous, set up in `pages.yml`).
+`tools/site_proxy/` holds those two files only: Vercel would serve any other
+file there instead of forwarding its path.
+
 ## Spending rules
 
 Every change keeps them. They are enforced in `FScenarioSession` and
@@ -162,7 +172,10 @@ tools/test.sh [filter]         # automation tests headless (default filter: Scen
 python3 tools/lint.py          # headers, em dashes, JSON files, skill frontmatter, secrets
 python3 -m unittest discover -s tools/tests   # tests of the Python tools
 uv run --no-project --with markdown==3.10.3 python tools/build_site.py --output <dir>
+node --test "tools/tests/*.test.js"           # the unreal.scenario.com proxy (Node from .nvmrc)
 python3 tools/contract_check.py               # free live check, needs a test key
+tools/release/attach.sh [Win64 zips]          # after a release PR merge: build, test, attach the zips, publish
+powershell -File tools\release\build-win64.ps1 -EngineRoot <UE>   # on Windows: build, test, pack a Win64 zip
 ./Install-macOS.command --project <file.uproject> --yes   # the macOS installer, without dialogs
 ```
 
@@ -175,17 +188,20 @@ authorization for the project and budget first.
 
 | Workflow | When | What |
 | --- | --- | --- |
-| `ci.yml` | pull requests, `main` | `lint`, `tools` (Python tests), `site` (docs build), `installer` (`Install-Windows.bat` on Windows against a stand-in engine); `ci-ok` requires all four |
+| `ci.yml` | pull requests, `main` | `lint`, `tools` (Python tests), `site` (docs build, its download files, the `tools/site_proxy` tests), `installer` (`Install-Windows.bat` on Windows against a stand-in engine); `ci-ok` requires all four |
 | `contract.yml` | weekly, PRs changing `ScenarioCore/` or the tool | `tools/contract_check.py` with `SCENARIO_NO_SPEND=1`, 0 CU (test key secrets; skipped with a warning without them) |
 | `links.yml` | weekly, docs PRs | links in Markdown (except the generated `CHANGELOG.md`) |
-| `pages.yml` | `main` when docs change | builds the docs site and deploys it to GitHub Pages |
+| `pages.yml` | `main` when docs change, after each `release-please` run | builds the docs site with `download/latest` for the latest published release and deploys it to GitHub Pages, which unreal.scenario.com serves |
 | `pr-name.yml` | pull requests | `pr-title`: the PR title against `commitlint.config.mjs` |
 | `commitlint.yml` | pull requests | `commits`: every commit the PR adds, same config |
 | `project.yml` | non-draft PRs, when opened, reopened or marked ready (not Dependabot's) | adds them to the Plugins project (31) |
 | `scorecard.yml` | weekly, `main` | OpenSSF Scorecard |
+| `release-please.yml` | `main`; by hand from `tools/release/attach.sh` | keeps the release PR open; merging it drafts the release; the publish job checks the attached zips and publishes the draft ([RELEASING.md](RELEASING.md)) |
 
-No engine build runs on GitHub. Before a release, `tools/build.sh` and
-`tools/test.sh` run on a Mac with each supported engine version.
+No engine build runs on GitHub. For a release, `tools/release/build-win64.ps1`
+builds, tests and packs the Windows zips with Unreal 5.6, 5.7 and 5.8, and
+`tools/release/attach.sh` builds and tests the macOS zip with Unreal 5.8; the
+publish job refuses a release without all four (`release.py zip-names`).
 
 ## Rules
 
@@ -201,8 +217,8 @@ No engine build runs on GitHub. Before a release, `tools/build.sh` and
   thread. Editor-facing errors use the messages in `ScenarioErrors`.
 - Tests write only to ignored folders (`Saved/`, `Intermediate/`,
   `tests/reports/`).
-- Do not edit versions or `CHANGELOG.md` by hand once release automation is
-  set up.
+- Do not edit versions or `CHANGELOG.md` by hand: release-please does
+  ([RELEASING.md](RELEASING.md)).
 - Keep doc edits in a feature PR to the prose the change makes wrong. Test
   runs, platforms and review notes belong in the PR body, not in docs.
 
