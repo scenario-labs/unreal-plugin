@@ -1,5 +1,49 @@
 # Changelog
 
+## [0.3.0](https://github.com/scenario-labs/unreal-plugin/compare/unreal-plugin-v0.2.1...unreal-plugin-v0.3.0) (2026-12-02)
+
+
+### Features
+
+* **agent:** list core tools and a catalog, with titles and hints ([#15](https://github.com/scenario-labs/unreal-plugin/issues/15)) ([d22a4e0](https://github.com/scenario-labs/unreal-plugin/commit/d22a4e03a5a7e0918cccad77d14d8193b473e748))
+* **core:** call Scenario's REST API instead of the hosted MCP ([#8](https://github.com/scenario-labs/unreal-plugin/issues/8)) ([63ab795](https://github.com/scenario-labs/unreal-plugin/commit/63ab795cbd49542a1490ef518cddcdc01f5aa758))
+* **core:** run LoRAs and compositions on their base model ([#16](https://github.com/scenario-labs/unreal-plugin/issues/16)) ([4a93f21](https://github.com/scenario-labs/unreal-plugin/commit/4a93f210352c1a257c7efad9a79706f92ab01bfb))
+* **core:** sign in as Unreal's registered OAuth application ([#6](https://github.com/scenario-labs/unreal-plugin/issues/6)) ([63ab795](https://github.com/scenario-labs/unreal-plugin/commit/63ab795cbd49542a1490ef518cddcdc01f5aa758))
+* **release:** ship Windows zips and release with release-please ([1afa604](https://github.com/scenario-labs/unreal-plugin/commit/1afa604595b261d6b1e018eed7a78ff637f66d86))
+* **tools:** add double-click installers for Windows and macOS ([#18](https://github.com/scenario-labs/unreal-plugin/issues/18)) ([545f642](https://github.com/scenario-labs/unreal-plugin/commit/545f642fc40bd2dae4943b82ff6199f3e7afccd2))
+* **tools:** serve the docs site at unreal.scenario.com with every zip ([1afa604](https://github.com/scenario-labs/unreal-plugin/commit/1afa604595b261d6b1e018eed7a78ff637f66d86))
+
+
+### Bug Fixes
+
+* **core:** compile and quit cleanly on Windows ([#19](https://github.com/scenario-labs/unreal-plugin/issues/19)) ([726e2e6](https://github.com/scenario-labs/unreal-plugin/commit/726e2e6869aabafa9745acf230bc446ba1f756c4))
+* **core:** load the plugin from source on Unreal 5.6 and 5.7 ([1afa604](https://github.com/scenario-labs/unreal-plugin/commit/1afa604595b261d6b1e018eed7a78ff637f66d86))
+* **core:** share the saved sign-in between editors and show the account ([#14](https://github.com/scenario-labs/unreal-plugin/issues/14)) ([a2f9962](https://github.com/scenario-labs/unreal-plugin/commit/a2f9962544ac1b173fe9eab1eba0019f7a7d67e7))
+* **editor:** build and import on Unreal 5.6 and 5.7 ([#21](https://github.com/scenario-labs/unreal-plugin/issues/21)) ([c6054af](https://github.com/scenario-labs/unreal-plugin/commit/c6054af114cbc4835ff53b6d350d75e256222156))
+* **tools:** load the plugin in projects without C++ code on Windows ([#20](https://github.com/scenario-labs/unreal-plugin/issues/20)) ([570acc1](https://github.com/scenario-labs/unreal-plugin/commit/570acc193644027d89cd1ff8b9cbfd0d6588a44c))
+
+
+### Documentation
+
+* **docs:** contents in a left column, handbook pages in the header ([562733e](https://github.com/scenario-labs/unreal-plugin/commit/562733e7744ea333ab34f14008bcd218db06b1e6))
+
+
+### Miscellaneous Chores
+
+* **repo:** add the CodeRabbit configuration as delivered ([#7](https://github.com/scenario-labs/unreal-plugin/issues/7)) ([c16af49](https://github.com/scenario-labs/unreal-plugin/commit/c16af49065b6f7a5a41d541122467466c3eea9d7))
+* **repo:** align with the shared open source practices ([#1](https://github.com/scenario-labs/unreal-plugin/issues/1)) ([3b7b283](https://github.com/scenario-labs/unreal-plugin/commit/3b7b2839d7e0edda4a11e38d64d099f821ba26d1))
+* **tools:** refuse a version line that release-please does not update ([1afa604](https://github.com/scenario-labs/unreal-plugin/commit/1afa604595b261d6b1e018eed7a78ff637f66d86))
+
+
+### Continuous Integration
+
+* **deps:** Bump astral-sh/setup-uv from 10.3.0 to 10.3.2 in the actions group ([#3](https://github.com/scenario-labs/unreal-plugin/issues/3)) ([acc46fd](https://github.com/scenario-labs/unreal-plugin/commit/acc46fd1e6feb63b4022f7484971d2ec200883f4))
+* **deps:** Bump github/codeql-action/upload-sarif ([95f316f](https://github.com/scenario-labs/unreal-plugin/commit/95f316f860c72ab5ca0441b9f280ed21eabcf98d))
+* **deps:** Bump github/codeql-action/upload-sarif from 4.39.2 to 4.39.3 in the actions group across 1 directory ([#5](https://github.com/scenario-labs/unreal-plugin/issues/5)) ([95f316f](https://github.com/scenario-labs/unreal-plugin/commit/95f316f860c72ab5ca0441b9f280ed21eabcf98d))
+* **deps:** bump the actions group with 4 updates ([1afa604](https://github.com/scenario-labs/unreal-plugin/commit/1afa604595b261d6b1e018eed7a78ff637f66d86))
+* **repo:** skip www.scenario.com in the link check ([1afa604](https://github.com/scenario-labs/unreal-plugin/commit/1afa604595b261d6b1e018eed7a78ff637f66d86))
+* **tools:** run the Windows installer against a stand-in Unreal ([545f642](https://github.com/scenario-labs/unreal-plugin/commit/545f642fc40bd2dae4943b82ff6199f3e7afccd2))
+
 ## 0.2.1 (2026-10-22)
 
 - Uploads and thumbnail downloads send the plugin's User-Agent. Before, Unreal's default User-Agent went with them, and it names the project.
