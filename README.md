@@ -57,14 +57,14 @@ The [Scenario MCP guide](docs/MCP_GUIDE.md) lists every tool and the permissions
 
 ## Requirements
 
-- Unreal Engine 5.6, 5.7 or 5.8 (Editor), on macOS or Windows. Releases are tested on macOS with Unreal 5.8; Windows and Unreal 5.6 and 5.7 are not tested yet.
+- Unreal Engine 5.6, 5.7 or 5.8 (Editor), on macOS or Windows. Releases are built and tested on Windows with Unreal 5.6, 5.7 and 5.8, and on macOS with Unreal 5.8; macOS with Unreal 5.6 and 5.7 is not tested yet.
 - A Scenario account: [app.scenario.com](https://app.scenario.com).
 
 ## Install
 
-**macOS with Unreal 5.8:** unzip the release zip into your project so the folder reads `<Project>/Plugins/Scenario/Scenario.uplugin`, open the project, and click the **Scenario** button in the level editor toolbar. Release zips are not signed yet: run `xattr -dr com.apple.quarantine "<Project>/Plugins/Scenario"` once if the editor cannot load the plugin.
+**Windows with Unreal 5.6, 5.7 or 5.8, and macOS with Unreal 5.8:** download the zip for your system and Unreal version from the [latest release](https://github.com/scenario-labs/unreal-plugin/releases/latest), such as `Scenario-<version>-UE5.8-Win64.zip`. Unzip it into your project so the folder reads `<Project>/Plugins/Scenario/Scenario.uplugin` (create the `Plugins` folder if the project has none), open the project, and click the **Scenario** button in the level editor toolbar. Release zips are not signed yet: on macOS, run `xattr -dr com.apple.quarantine "<Project>/Plugins/Scenario"` once if the editor cannot load the plugin.
 
-**Windows, or Unreal 5.6 and 5.7:** the installer compiles the plugin for your Unreal version and installs it into your project.
+**macOS with Unreal 5.6 and 5.7:** the installer compiles the plugin for your Unreal version and installs it into your project.
 
 1. Install what Unreal compiles with: on Windows, [Visual Studio](https://dev.epicgames.com/documentation/en-us/unreal-engine/setting-up-visual-studio-development-environment-for-cplusplus-projects-in-unreal-engine) with the **.NET desktop development**, **Desktop development with C++** and **Game development with C++** workloads; on macOS, Xcode.
 2. Download **Source code (zip)** from the [latest release](https://github.com/scenario-labs/unreal-plugin/releases/latest) and unzip it.

@@ -163,7 +163,8 @@ python3 tools/lint.py          # headers, em dashes, JSON files, skill frontmatt
 python3 -m unittest discover -s tools/tests   # tests of the Python tools
 uv run --no-project --with markdown==3.10.3 python tools/build_site.py --output <dir>
 python3 tools/contract_check.py               # free live check, needs a test key
-tools/release/attach.sh                       # after a release PR merge: build, test, attach the macOS zip, publish
+tools/release/attach.sh [Win64 zips]          # after a release PR merge: build, test, attach the zips, publish
+powershell -File tools\release\build-win64.ps1 -EngineRoot <UE>   # on Windows: build, test, pack a Win64 zip
 ./Install-macOS.command --project <file.uproject> --yes   # the macOS installer, without dialogs
 ```
 
@@ -184,11 +185,12 @@ authorization for the project and budget first.
 | `commitlint.yml` | pull requests | `commits`: every commit the PR adds, same config |
 | `project.yml` | non-draft PRs, when opened, reopened or marked ready (not Dependabot's) | adds them to the Plugins project (31) |
 | `scorecard.yml` | weekly, `main` | OpenSSF Scorecard |
-| `release-please.yml` | `main`; by hand from `tools/release/attach.sh` | keeps the release PR open; merging it drafts the release; the publish job checks the attached zip and publishes the draft ([RELEASING.md](RELEASING.md)) |
+| `release-please.yml` | `main`; by hand from `tools/release/attach.sh` | keeps the release PR open; merging it drafts the release; the publish job checks the attached zips and publishes the draft ([RELEASING.md](RELEASING.md)) |
 
 No engine build runs on GitHub. Before a release, `tools/build.sh` and
 `tools/test.sh` run on a Mac with each supported engine version;
-`tools/release/attach.sh` runs them for the release zip.
+`tools/release/attach.sh` runs them for the macOS zip, and
+`tools/release/build-win64.ps1` builds, tests and packs the Windows zips.
 
 ## Rules
 

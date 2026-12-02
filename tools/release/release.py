@@ -12,6 +12,9 @@
                           is 300), keeping the descriptor's layout.
   pack PACKAGE ZIP        Zips a BuildPlugin package as Plugins/Scenario/,
                           without Intermediate/.
+  check-zip ZIP VERSION [--commit SHA]
+                          Checks one zip's name, layout and version, and with SHA
+                          that it was built from that commit.
   check-files DIR VERSION [--commit SHA]
                           Checks the zips and SHA256SUMS in DIR, and with SHA
                           that each zip was built from that commit.
@@ -51,6 +54,10 @@ DRAFT_FIELDS = (
 REPO_ROOT = pathlib.Path(__file__).resolve().parents[2]
 # What BuildPlugin copies unchanged from the plugin's folder into the package.
 COPIED_DIRS = ("Source", "Resources", "Content")
+# A folder in someone's home. Compilers record source paths in binaries and debug files, so a
+# package built under /Users/<name>/ or C:\Users\<name>\ would publish that name.
+HOME_PATH_RE = re.compile(
+    rb"/Users/(?!Shared/)[^/\x00\s]+/|[A-Z]:[\\/]+Users[\\/]+(?!Public[\\/])[^\\/\x00\s]+[\\/]", re.IGNORECASE)
 
 
 class ReleaseError(Exception):
@@ -202,6 +209,17 @@ def check_sources(archive, name, tracked):
         raise ReleaseError(f"{name}: {len(missing)} files of the release commit are missing, such as {missing[0]}")
 
 
+def check_no_home_paths(archive, name):
+    """No file names a folder in someone's home, in ASCII or in UTF-16 (TEXT(__FILE__)).
+
+    The message names the file, never the path: it lands in public Actions logs.
+    """
+    for entry in archive.namelist():
+        data = archive.read(entry)
+        if HOME_PATH_RE.search(data) or HOME_PATH_RE.search(data.replace(b"\x00", b"")):
+            raise ReleaseError(f"{name}: {entry} names a folder in a user's home; build the release outside home folders")
+
+
 def check_zip(zip_path, version, tracked=None):
     name = pathlib.Path(zip_path).name
     match = re.fullmatch(rf"Scenario-{re.escape(version)}-UE\d+\.\d+-(Mac|Win64)\.zip", name)
@@ -222,6 +240,7 @@ def check_zip(zip_path, version, tracked=None):
             raise ReleaseError(f"{name}: no {UPLUGIN}") from None
         if tracked is not None:
             check_sources(archive, name, tracked)
+        check_no_home_paths(archive, name)
     if descriptor.get("VersionName") != version or descriptor.get("Version") != version_number(version):
         raise ReleaseError(f"{name}: Scenario.uplugin is not version {version}")
     return match.group(1)
@@ -325,6 +344,10 @@ def main(argv=None):
     packer = commands.add_parser("pack")
     packer.add_argument("package")
     packer.add_argument("zip")
+    one = commands.add_parser("check-zip")
+    one.add_argument("zip")
+    one.add_argument("version")
+    one.add_argument("--commit")
     files = commands.add_parser("check-files")
     files.add_argument("dir")
     files.add_argument("version")
@@ -341,6 +364,10 @@ def main(argv=None):
             print("Version updated" if sync_version(args.uplugin, args.manifest) else "Version already set")
         elif args.command == "pack":
             print(f"{pack(args.package, args.zip)} files in {pathlib.Path(args.zip).name}")
+        elif args.command == "check-zip":
+            tracked = tracked_files(args.commit) if args.commit else None
+            platform = check_zip(args.zip, args.version, tracked)
+            print(f"Checked: {pathlib.Path(args.zip).name} ({platform})")
         elif args.command == "check-files":
             tracked = tracked_files(args.commit) if args.commit else None
             print("Checked: " + ", ".join(check_files(args.dir, args.version, tracked)))

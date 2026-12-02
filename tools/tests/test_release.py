@@ -1,12 +1,14 @@
 # Copyright (c) 2026 Scenario Inc. Licensed under the MIT License.
 """Tests of tools/release/release.py, with fake gh answers."""
 import hashlib
+import io
 import json
 import pathlib
 import sys
 import tempfile
 import unittest
 import zipfile
+from contextlib import redirect_stderr, redirect_stdout
 
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent.parent / "release"))
 import release  # noqa: E402
@@ -41,13 +43,13 @@ def tracked(sources=SOURCES):
     return files
 
 
-def package(root, version_name="0.3.0", version=300, platform="Mac", sources=SOURCES):
+def package(root, version_name="0.3.0", version=300, platform="Mac", sources=SOURCES, binary=b"binary"):
     root = pathlib.Path(root)
     for path, data in sources.items():
         (root / path).parent.mkdir(parents=True, exist_ok=True)
         (root / path).write_bytes(data)
     (root / f"Binaries/{platform}").mkdir(parents=True)
-    (root / f"Binaries/{platform}/libScenarioCore.dylib").write_bytes(b"binary")
+    (root / f"Binaries/{platform}/libScenarioCore.dylib").write_bytes(binary)
     (root / "Intermediate/Build").mkdir(parents=True)
     (root / "Intermediate/Build/obj.o").write_bytes(b"object")
     (root / "Scenario.uplugin").write_text(descriptor(version_name, version), encoding="utf-8")
@@ -187,6 +189,7 @@ class FilesTests(unittest.TestCase):
         changed = dict(SOURCES, **{"Source/ScenarioCore/Private/A.cpp": b"// older\n"})
         cases = {
             "a changed file": changed,
+            "Windows line endings": dict(SOURCES, **{"Source/ScenarioCore/Private/A.cpp": b"// a\r\n"}),
             "a missing file": {"Resources/Lanes.json": b"{}\n"},
             "a file the commit lacks": dict(SOURCES, **{"Source/ScenarioCore/Private/Old.cpp": b"// gone\n"}),
         }
@@ -196,10 +199,41 @@ class FilesTests(unittest.TestCase):
                 with self.assertRaises(release.ReleaseError):
                     release.check_zip(zip_path, "0.3.0", tracked())
 
+    def test_no_home_folder_in_the_files(self):
+        for label, binary in {
+            "macOS home": b"\x00/Users/user/src/Plugins/Scenario/Source/A.cpp\x00",
+            "Windows profile": b"C:\\Users\\user\\AppData\\Local\\Build\\A.cpp",
+            "Windows profile in UTF-16": "C:\\Users\\user\\A.cpp".encode("utf-16-le"),
+        }.items():
+            with self.subTest(label), self.assertRaises(release.ReleaseError) as caught:
+                release.check_zip(self.build(binary=binary), "0.3.0")
+            self.assertNotIn("Users", str(caught.exception))
+        for label, binary in {
+            "engine in /Users/Shared": b"/Users/Shared/Epic Games/UE_5.8/Engine/Source/Runtime/Core/Public/A.h",
+            "build in C:\\Users\\Public": b"C:\\Users\\Public\\ScenarioBuild\\RB-1\\A.cpp",
+            "/tmp": b"/private/tmp/scenario-release.abc123/source/A.cpp",
+        }.items():
+            with self.subTest(label):
+                self.assertEqual(release.check_zip(self.build(binary=binary), "0.3.0"), "Mac")
+
     def test_needs_a_mac_zip(self):
         self.sums(self.build(name="Scenario-0.3.0-UE5.8-Win64.zip", platform="Win64"))
         with self.assertRaises(release.ReleaseError):
             release.check_files(self.dist, "0.3.0")
+
+    def test_mac_and_windows_zips(self):
+        mac = self.build()
+        windows = self.build(name="Scenario-0.3.0-UE5.8-Win64.zip", platform="Win64")
+        self.sums(mac, windows)
+        self.assertEqual(release.check_files(self.dist, "0.3.0", tracked()), [mac.name, windows.name])
+
+    def test_check_zip_command(self):
+        windows = self.build(name="Scenario-0.3.0-UE5.8-Win64.zip", platform="Win64")
+        with redirect_stdout(io.StringIO()) as out:
+            self.assertEqual(release.main(["check-zip", str(windows), "0.3.0"]), 0)
+        self.assertEqual(out.getvalue(), f"Checked: {windows.name} (Win64)\n")
+        with redirect_stderr(io.StringIO()):
+            self.assertEqual(release.main(["check-zip", str(windows), "0.3.1"]), 1)
 
 
 class CheckDraftTests(unittest.TestCase):
