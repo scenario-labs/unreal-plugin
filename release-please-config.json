@@ -1,0 +1,35 @@
+{
+  "$schema": "https://raw.githubusercontent.com/googleapis/release-please/main/schemas/config.json",
+  "last-release-sha": "2a8e430afdfcb8f39fd2a27def869c76346eb9fe",
+  "pull-request-title-pattern": "chore: release${component} ${version}",
+  "packages": {
+    ".": {
+      "release-type": "simple",
+      "draft": true,
+      "component": "unreal-plugin",
+      "include-component-in-tag": true,
+      "include-v-in-tag": true,
+      "tag-separator": "-",
+      "bump-minor-pre-major": true,
+      "bump-patch-for-minor-pre-major": false,
+      "changelog-path": "CHANGELOG.md",
+      "changelog-sections": [
+        { "type": "feat", "section": "Features" },
+        { "type": "fix", "section": "Bug Fixes" },
+        { "type": "perf", "section": "Performance Improvements" },
+        { "type": "revert", "section": "Reverts" },
+        { "type": "docs", "section": "Documentation" },
+        { "type": "chore", "section": "Miscellaneous Chores" },
+        { "type": "ci", "section": "Continuous Integration" },
+        { "type": "test", "section": "Tests" },
+        { "type": "refactor", "section": "Code Refactoring" },
+        { "type": "build", "section": "Build System" }
+      ],
+      "extra-files": [
+        { "type": "generic", "path": "docs/USER_GUIDE.md" },
+        { "type": "generic", "path": "docs/PRIVACY.md" },
+        { "type": "generic", "path": ".github/ISSUE_TEMPLATE/bug.yml" }
+      ]
+    }
+  }
+}

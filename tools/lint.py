@@ -13,6 +13,10 @@
 - No secret-looking strings (API keys, Basic or Bearer credentials, private
   keys, GitHub tokens, signed URL signatures), no personal home paths, and no
   tracked .env files.
+- Every line that names the current version (.release-please-manifest.json)
+  carries `x-release-please-version` in a file release-please-config.json
+  lists, so each release updates it; the manifest, Scenario.uplugin (set by
+  tools/release/release.py), CHANGELOG.md and the tests are left out.
 
 Files: tracked plus untracked files that git does not ignore (or every file
 when git is unavailable). Prints `path:line: message` per problem and exits 1
@@ -62,7 +66,13 @@ PLACEHOLDER_WORDS = ("payload", "example", "fake", "dummy", "test", "xxxx", "pla
 # Put this on a line to accept a deliberate match the rules above cannot tell apart.
 ALLOW_MARKER = "lint: allow-secret"
 # A home folder with a real user name. Shared folders and obvious placeholders are fine.
-HOME_PATH = re.compile(r"(?:/Users/|/home/|[A-Za-z]:\\Users\\)(?!Shared\b|you\b|me\b|user\b|username\b|name\b|runner\b|<)([A-Za-z0-9._-]+)")
+MANIFEST = ".release-please-manifest.json"
+RELEASE_CONFIG = "release-please-config.json"
+VERSION_MARKER = "x-release-please-version"
+# The marker itself; quoted or in backticks, it is only named, as in RELEASING.md.
+VERSION_MARKER_RE = re.compile(r"(?<![`\"'])" + VERSION_MARKER + r"(?![`\"'])")
+VERSION_OWNERS = {MANIFEST, UPLUGIN, "CHANGELOG.md", "pnpm-lock.yaml"}
+HOME_PATH = re.compile(r"(?:/Users/|/home/|[A-Za-z]:\\Users\\)(?!Shared\b|Public\b|you\b|me\b|user\b|username\b|name\b|runner\b|<)([A-Za-z0-9._-]+)")
 
 
 def repo_files(root: pathlib.Path) -> list[str]:
@@ -211,9 +221,36 @@ def check_skill(text: str) -> list[tuple[int, str]]:
     return [(1, f"frontmatter has no {key}") for key in ("name", "description") if not fields.get(key, "").strip()]
 
 
+def release_version(root: pathlib.Path) -> tuple[str | None, set[str]]:
+    """The manifest's version and the files release-please updates, or (None, set()) without them."""
+    try:
+        version = json.loads((root / MANIFEST).read_text(encoding="utf-8"))["."]
+        packages = json.loads((root / RELEASE_CONFIG).read_text(encoding="utf-8"))["packages"]["."]
+    except (OSError, ValueError, KeyError, TypeError):
+        return None, set()
+    return str(version), {entry.get("path") for entry in packages.get("extra-files", []) if isinstance(entry, dict)}
+
+
+def check_version(name: str, text: str, version: str, updated: set[str]) -> list[tuple[int, str]]:
+    """A line naming the release version must be one release-please updates; a v-prefixed tag is history."""
+    if name in VERSION_OWNERS or name.startswith("tools/tests/"):
+        return []
+    pattern = re.compile(rf"(?<![\w.]){re.escape(version)}(?!\w|\.\d)")
+    problems = []
+    for number, line in enumerate(text.splitlines(), start=1):
+        marked = VERSION_MARKER_RE.search(line) is not None
+        if marked and name not in updated:
+            problems.append((number, f"{VERSION_MARKER}, but {RELEASE_CONFIG} does not list this file in extra-files"))
+        elif pattern.search(line) and not marked:
+            problems.append((number, f"names version {version}: add {VERSION_MARKER} (and list the file in "
+                                     f"{RELEASE_CONFIG} extra-files) or leave the version out"))
+    return problems
+
+
 def lint(root: pathlib.Path) -> list[str]:
     problems = []
     names = repo_files(root)
+    version, updated = release_version(root)
     for name in names:
         base = pathlib.PurePosixPath(name).name
         if base == ".env" or base.startswith(".env."):
@@ -229,6 +266,8 @@ def lint(root: pathlib.Path) -> list[str]:
                 problems += [f"{name}:{line}: {message}" for line, message in found]
             continue
         found = check_header(name, text) + check_text(name, text) + check_ascii(name, text)
+        if version:
+            found += check_version(name, text, version, updated)
         if name == UPLUGIN:
             found += check_uplugin(text)
         elif name == LANES:

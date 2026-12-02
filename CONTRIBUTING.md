@@ -18,7 +18,8 @@ agents both follow.
   Visual Studio on Windows). Set `UE_ROOT` to the engine folder if it is not
   `/Users/Shared/Epic Games/UE_5.8`.
 - Python 3 for the tools, and [uv](https://docs.astral.sh/uv/) to build the
-  docs site.
+  docs site. Node (the version in `.nvmrc`) runs the tests of the site's
+  Vercel proxy in `tools/site_proxy/`.
 - Open `ScenarioHost.uproject` at the repository root: it hosts the plugin
   from `Plugins/Scenario/` and enables the engine plugins it uses.
 

@@ -1,0 +1,183 @@
+name: release-please
+
+# Keeps a release PR open on main. Merging it drafts the unreal-plugin-vX.Y.Z
+# release. GitHub's runners have no Unreal Engine, so the zips are built from
+# the release commit on a Windows PC (tools/release/build-win64.ps1) and on a
+# Mac (tools/release/attach.sh), which attaches them all with SHA256SUMS and
+# starts this workflow's publish job. That job checks the draft and every zip
+# the release carries, then publishes it, which creates the tag, and opens the
+# next release PR. Same flow as the other Scenario plugins (RELEASING.md), with
+# the build moved off GitHub.
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: "Release draft to publish (unreal-plugin-vX.Y.Z), once tools/release/attach.sh has attached its files"
+        required: true
+        type: string
+
+permissions: {}
+
+concurrency:
+  group: release-please
+  cancel-in-progress: false
+
+jobs:
+  release-please:
+    # Forks have neither the App credentials nor anything to release.
+    if: github.repository == 'scenario-labs/unreal-plugin' && github.event_name == 'push'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    permissions:
+      contents: read
+    outputs:
+      open_pr: ${{ steps.pending.outputs.found == 'false' && steps.release-please.outputs.release_created != 'true' }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      # The release PR, the draft and the tag are made with a GitHub App token,
+      # not GITHUB_TOKEN: GitHub starts no workflow from an event made with
+      # GITHUB_TOKEN, so the release PR would get no CI.
+      - name: Retrieve GitHub App token
+        uses: actions/create-github-app-token@f418cff399f7aef4c2f0ad47e25ca7a6abbdd6fc # v3.4.0
+        id: app-token
+        with:
+          client-id: ${{ secrets.GH_ACTIONS_TOKEN_RETRIEVER_PUBLIC_REPO_CLIENT_ID }}
+          private-key: ${{ secrets.GH_ACTIONS_TOKEN_RETRIEVER_PUBLIC_REPO_PRIVATE_KEY }}
+
+      # A draft has no tag yet, which hides it from release-please: while one
+      # waits for its zip, release-please would draft the same version again.
+      - name: Find a release draft waiting for its zip
+        id: pending
+        env:
+          GH_TOKEN: ${{ steps.app-token.outputs.token }}
+          GH_REPO: ${{ github.repository }}
+        run: python3 tools/release/release.py find-draft
+
+      - name: Report the waiting draft
+        if: steps.pending.outputs.found == 'true'
+        env:
+          TAG: ${{ steps.pending.outputs.tag_name }}
+        run: echo "::notice::$TAG waits for its zips. Build the Windows zips, then run tools/release/attach.sh on a Mac (RELEASING.md); the next release PR opens once it is published."
+
+      - uses: googleapis/release-please-action@45996ed1f6d02564a971a2fa1b5860e934307cf7 # v5.0.0
+        if: steps.pending.outputs.found == 'false'
+        id: release-please
+        with:
+          token: ${{ steps.app-token.outputs.token }}
+          config-file: release-please-config.json
+          manifest-file: .release-please-manifest.json
+          skip-github-pull-request: true
+
+      - name: Report the new draft
+        if: steps.release-please.outputs.release_created == 'true'
+        env:
+          TAG: ${{ steps.release-please.outputs.tag_name }}
+        run: echo "::notice::Drafted $TAG. Build the Windows zips, then run tools/release/attach.sh on a Mac to build, attach and publish it (RELEASING.md)."
+
+  # Started by tools/release/attach.sh. Runs only from main, so the checking
+  # code is main's. The tag input reaches the shell only through the
+  # environment, and release.py checks its shape first.
+  publish:
+    if: >-
+      github.repository == 'scenario-labs/unreal-plugin' && github.event_name == 'workflow_dispatch' &&
+      github.ref == 'refs/heads/main'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    permissions:
+      contents: read
+    env:
+      TAG: ${{ inputs.tag }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Retrieve GitHub App token
+        uses: actions/create-github-app-token@f418cff399f7aef4c2f0ad47e25ca7a6abbdd6fc # v3.4.0
+        id: app-token
+        with:
+          client-id: ${{ secrets.GH_ACTIONS_TOKEN_RETRIEVER_PUBLIC_REPO_CLIENT_ID }}
+          private-key: ${{ secrets.GH_ACTIONS_TOKEN_RETRIEVER_PUBLIC_REPO_PRIVATE_KEY }}
+
+      # The draft was made by the App and targets a commit whose
+      # Scenario.uplugin has this version. Every zip is listed in SHA256SUMS
+      # with its hash, matches the draft's file, holds Plugins/Scenario/ only
+      # and carries the same version, and its sources are the commit's byte for
+      # byte. The release is then published by id if its commit and files are
+      # still the ones checked. Publishing creates the tag; nothing may change
+      # after it once immutable releases are on.
+      - name: Check the draft, its commit and its files, then publish it
+        env:
+          GH_TOKEN: ${{ steps.app-token.outputs.token }}
+          GH_REPO: ${{ github.repository }}
+        run: python3 tools/release/release.py check-draft "$TAG" --dir "$RUNNER_TEMP/release" --publish
+
+  # Opens or updates the next release PR: on a push with no draft pending and
+  # no release just drafted, or right after a publish.
+  release-pr:
+    needs: [release-please, publish]
+    if: >-
+      ${{ !cancelled() &&
+          ((needs.release-please.result == 'success' && needs.release-please.outputs.open_pr == 'true') ||
+           needs.publish.result == 'success') }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    permissions: {}
+    steps:
+      - name: Retrieve GitHub App token
+        uses: actions/create-github-app-token@f418cff399f7aef4c2f0ad47e25ca7a6abbdd6fc # v3.4.0
+        id: app-token
+        with:
+          client-id: ${{ secrets.GH_ACTIONS_TOKEN_RETRIEVER_PUBLIC_REPO_CLIENT_ID }}
+          private-key: ${{ secrets.GH_ACTIONS_TOKEN_RETRIEVER_PUBLIC_REPO_PRIVATE_KEY }}
+
+      - uses: googleapis/release-please-action@45996ed1f6d02564a971a2fa1b5860e934307cf7 # v5.0.0
+        id: release-pr
+        with:
+          token: ${{ steps.app-token.outputs.token }}
+          config-file: release-please-config.json
+          manifest-file: .release-please-manifest.json
+          skip-github-release: true
+
+      # Scenario.uplugin holds VersionName and a whole number, Version, that
+      # Unreal compares between versions of a plugin (1.2.3 is 10203).
+      # release-please cannot raise the number, and its JSON updater would
+      # rewrite the whole descriptor, so both follow its manifest here, in a
+      # commit on the release PR's branch. The code that runs is main's; the
+      # branch is only data, and the token reaches git for the push alone.
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        if: steps.release-pr.outputs.pr
+        with:
+          persist-credentials: false
+
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        if: steps.release-pr.outputs.pr
+        with:
+          ref: ${{ fromJSON(steps.release-pr.outputs.pr).headBranchName }}
+          path: release-pr
+          persist-credentials: false
+
+      - name: Set the plugin's version on the release PR
+        if: steps.release-pr.outputs.pr
+        env:
+          GH_TOKEN: ${{ steps.app-token.outputs.token }}
+          APP_SLUG: ${{ steps.app-token.outputs.app-slug }}
+          BRANCH: ${{ fromJSON(steps.release-pr.outputs.pr).headBranchName }}
+        run: |
+          set -euo pipefail
+          case "$BRANCH" in release-please--*) ;; *) echo "::error::Not a release-please branch"; exit 1 ;; esac
+          python3 tools/release/release.py sync-version release-pr/Plugins/Scenario/Scenario.uplugin release-pr/.release-please-manifest.json
+          cd release-pr
+          if git diff --quiet; then exit 0; fi
+          id="$(gh api "users/${APP_SLUG}[bot]" --jq .id)"
+          git -c user.name="${APP_SLUG}[bot]" -c user.email="${id}+${APP_SLUG}[bot]@users.noreply.github.com" \
+            commit --quiet -m "chore(release): set the plugin's version number" -- Plugins/Scenario/Scenario.uplugin
+          auth="$(printf 'x-access-token:%s' "$GH_TOKEN" | base64 -w0)"
+          echo "::add-mask::$auth"
+          git -c http.https://github.com/.extraheader="AUTHORIZATION: basic $auth" push --quiet origin "HEAD:refs/heads/$BRANCH"

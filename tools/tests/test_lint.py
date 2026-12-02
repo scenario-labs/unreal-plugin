@@ -165,5 +165,60 @@ class RepositoryTests(unittest.TestCase):
         self.assertIn("Install.ps1:2: non-ASCII character: Windows reads this file in the system code page", problems)
 
 
+class VersionTests(unittest.TestCase):
+    UPDATED = {"docs/USER_GUIDE.md"}
+
+    def check(self, name, text):
+        return lint.check_version(name, text, "0.2.1", self.UPDATED)
+
+    def test_a_marked_line_in_a_listed_file(self):
+        self.assertEqual(self.check("docs/USER_GUIDE.md", "Version 0.2.1 <!-- x-release-please-version -->\n"), [])
+
+    def test_an_unmarked_version(self):
+        for name, text in {
+            "docs/USER_GUIDE.md": "Version 0.2.1\n",
+            ".github/ISSUE_TEMPLATE/bug.yml": "x\n      placeholder: 0.2.1 GitHub release\n",
+            "Source/A.h": '/** "ScenarioUnreal/0.2.1 (Unreal 5.8.3; Mac)" */\n',
+        }.items():
+            with self.subTest(name):
+                found = self.check(name, text)
+                self.assertEqual(len(found), 1)
+                self.assertIn("names version 0.2.1", found[0][1])
+
+    def test_a_marker_release_please_does_not_read(self):
+        found = self.check("docs/QUICK_START.md", "Version 0.2.1 <!-- x-release-please-version -->\n")
+        self.assertEqual(found, [(1, "x-release-please-version, but release-please-config.json does not list this file in extra-files")])
+
+    def test_what_is_left_alone(self):
+        for name, text in {
+            "RELEASING.md": "The tags v0.2.0 and v0.2.1 came first; lines are marked `x-release-please-version`.\n",
+            "docs/USER_GUIDE.md": "Version 0.2.10 and 10.2.1 and 0.2.1.4\n",
+            "CHANGELOG.md": "## 0.2.1\n",
+            lint.UPLUGIN: '"VersionName": "0.2.1"\n',
+            "tools/tests/test_x.py": 'VERSION = "0.2.1"\n',
+        }.items():
+            with self.subTest(name):
+                self.assertEqual(self.check(name, text), [])
+
+    def test_read_from_the_manifest_and_config(self):
+        with tempfile.TemporaryDirectory() as folder:
+            root = pathlib.Path(folder)
+            subprocess.run(["git", "init", "-q", str(root)], check=True)
+            (root / lint.MANIFEST).write_text('{".":"0.2.1"}\n')
+            (root / lint.RELEASE_CONFIG).write_text(json.dumps(
+                {"packages": {".": {"extra-files": [{"type": "generic", "path": "docs/USER_GUIDE.md"}]}}}))
+            (root / "docs").mkdir()
+            (root / "docs/USER_GUIDE.md").write_text("Version 0.2.1 <!-- x-release-please-version -->\n")
+            (root / "docs/QUICK_START.md").write_text("Works with 0.2.1.\n")
+            self.assertEqual(lint.release_version(root), ("0.2.1", {"docs/USER_GUIDE.md"}))
+            problems = lint.lint(root)
+        self.assertTrue([p for p in problems if p.startswith("docs/QUICK_START.md:1: names version 0.2.1")])
+        self.assertFalse([p for p in problems if p.startswith("docs/USER_GUIDE.md")])
+
+    def test_no_manifest(self):
+        with tempfile.TemporaryDirectory() as folder:
+            self.assertEqual(lint.release_version(pathlib.Path(folder)), (None, set()))
+
+
 if __name__ == "__main__":
     unittest.main()

@@ -2,7 +2,7 @@
 # Copyright (c) 2026 Scenario Inc. Licensed under the MIT License.
 """Build the docs site: the handbook and its companion pages, one HTML page each.
 
-Usage: uv run --no-project --with markdown==3.10.3 python tools/build_site.py --output DIR [--docs DIR]
+Usage: uv run --no-project --with markdown==3.10.3 python tools/build_site.py --output DIR [--docs DIR] [--release FILE]
 
 Pages (Markdown in docs/, or in --docs for a trial build):
   USER_GUIDE.md       -> index.html            (the handbook, with the install steps)
@@ -14,8 +14,18 @@ Every page shares docs/site/template.html, with docs/site/site.css and the
 page script docs/site/handbook.js (the in-page finder) inlined. Links between these Markdown files
 become links between the pages; links to other repository files point at
 GitHub; images stay local (docs/images/ is copied to images/). The version and
-description come from Plugins/Scenario/Scenario.uplugin. Download links point
-at the GitHub releases.
+description come from Plugins/Scenario/Scenario.uplugin.
+
+The Download button links download/latest, and the install section lists every
+zip of the latest release. With --release (GitHub's answer for the latest
+release, as `gh api repos/OWNER/REPO/releases/latest` prints it),
+download/latest.json names that release's zips, which the Vercel middleware of
+unreal.scenario.com (tools/site_proxy/) redirects to and counts:
+download/latest picks the zip for the visitor's system, and
+download/latest/UE<x.y>-<Win64|Mac> one zip. Where the middleware does not run
+(the GitHub Pages address), download/latest/index.html lists the zips and each
+download/latest/UE<x.y>-<Win64|Mac>/index.html redirects to its zip. Without a
+release that has a zip, download/latest sends people to the releases page.
 """
 import argparse
 import html
@@ -25,13 +35,14 @@ import re
 import shutil
 import sys
 
-import markdown
-
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 REPO = "https://github.com/scenario-labs/unreal-plugin"
 SITE = ROOT / "docs/site"
 UPLUGIN = ROOT / "Plugins/Scenario/Scenario.uplugin"
-ENGINES = "5.6, 5.7 and 5.8"
+SUPPORTED = ("5.6", "5.7", "5.8")
+ENGINES = f"{', '.join(SUPPORTED[:-1])} and {SUPPORTED[-1]}"
+# The systems release zips are built for, as their names spell them, and as people call them.
+PLATFORMS = {"Win64": "Windows", "Mac": "macOS"}
 # (Markdown file, page, label in the site navigation)
 PAGES = [
     ("USER_GUIDE.md", "index.html", "User guide"),
@@ -40,15 +51,45 @@ PAGES = [
     ("TROUBLESHOOTING.md", "troubleshooting.html", "Troubleshooting"),
 ]
 LINK_RE = re.compile(r"(!?)\]\((?!https?://|#|mailto:)([^)\s]+)\)")
+# Release tags (v0.2.1 before release-please, unreal-plugin-v0.3.0 after) and
+# the zips the releases carry, one per engine version and system. The
+# middleware in tools/site_proxy/middleware.ts checks latest.json against the
+# same forms.
+TAG_RE = re.compile(r"^(?:unreal-plugin-)?v(\d+\.\d+\.\d+)$")
+ASSET_RE = re.compile(r"^Scenario-(\d+\.\d+\.\d+)-UE(\d+)\.(\d+)-(Win64|Mac)\.zip$")
+REDIRECT_PAGE = """<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="robots" content="noindex">
+  <meta http-equiv="refresh" content="0; url={url}">
+  <title>Download Scenario for Unreal Engine</title>
+</head>
+<body>
+  <p><a href="{url}">{label}</a></p>
+</body>
+</html>
+"""
+LIST_PAGE = """<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="robots" content="noindex">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Download Scenario for Unreal Engine {version}</title>
+</head>
+<body>
+  <h1>Scenario for Unreal Engine {version}</h1>
+  <p>The zip for your system and Unreal version:</p>
+  <ul>
+{items}
+  </ul>
+  <p><a href="../../#install">How to install</a> &middot; <a href="{releases}">All releases</a></p>
+</body>
+</html>
+"""
 INSTALL = """<h2 id="install">Install</h2>
-<p><strong>macOS with Unreal 5.8:</strong> the release zip.</p>
-<ol>
-  <li>Download the zip from the <a href="{releases}/latest">latest release</a> and unzip it into your project, so that <code>Scenario.uplugin</code> sits at <code>&lt;Project&gt;/Plugins/Scenario/Scenario.uplugin</code>. Create the <code>Plugins</code> folder if the project has none.</li>
-  <li>Open the project. In <strong>Edit &gt; Plugins</strong>, search for Scenario, check that it is enabled, and restart the editor if Unreal asks.</li>
-  <li>Click the <strong>Scenario</strong> button in the level editor toolbar and sign in.</li>
-</ol>
-<p class="note">Release zips from GitHub are not signed yet. If macOS refuses to load the plugin's libraries, run <code>xattr -dr com.apple.quarantine &lt;Project&gt;/Plugins/Scenario</code> and open the project again.</p>
-<p><strong>Windows, or Unreal 5.6 and 5.7:</strong> the installer compiles the plugin for your Unreal version and installs it into your project.</p>
+{zips}<p id="installer"><strong>{installer}:</strong> the installer compiles the plugin for your Unreal version and installs it into your project.</p>
 <ol>
   <li>Install what Unreal compiles with: on Windows, <a href="https://dev.epicgames.com/documentation/en-us/unreal-engine/setting-up-visual-studio-development-environment-for-cplusplus-projects-in-unreal-engine">Visual Studio</a> with the <strong>.NET desktop development</strong>, <strong>Desktop development with C++</strong> and <strong>Game development with C++</strong> workloads; on macOS, Xcode.</li>
   <li>Download <strong>Source code (zip)</strong> from the <a href="{releases}/latest">latest release</a> and unzip it.</li>
@@ -56,6 +97,17 @@ INSTALL = """<h2 id="install">Install</h2>
   <li>Open the project, click the <strong>Scenario</strong> button in the level editor toolbar and sign in. If you had turned Scenario off in this project, turn it on again in <strong>Edit &gt; Plugins</strong> and restart the editor.</li>
 </ol>
 <p class="note">The installers are not signed yet: Windows may ask you to confirm (<strong>More info</strong>, then <strong>Run anyway</strong>), and macOS may block the first run (allow it in <strong>System Settings &gt; Privacy &amp; Security</strong>, then double-click again).</p>
+"""
+INSTALL_ZIPS = """<p><strong>{systems}:</strong> the release zip for your system and Unreal version.</p>
+<ul class="downloads" id="downloads">
+{items}
+</ul>
+<ol>
+  <li>Unzip it into your project, so that <code>Scenario.uplugin</code> sits at <code>&lt;Project&gt;/Plugins/Scenario/Scenario.uplugin</code>. Create the <code>Plugins</code> folder if the project has none.</li>
+  <li>Open the project. In <strong>Edit &gt; Plugins</strong>, search for Scenario, check that it is enabled, and restart the editor if Unreal asks.</li>
+  <li>Click the <strong>Scenario</strong> button in the level editor toolbar and sign in.</li>
+</ol>
+<p class="note">Release zips from GitHub are not signed yet. If macOS refuses to load the plugin's libraries, run <code>xattr -dr com.apple.quarantine &lt;Project&gt;/Plugins/Scenario</code> and open the project again.</p>
 """
 
 
@@ -98,8 +150,111 @@ def rewrite_links(text: str, docs: pathlib.Path) -> str:
     return LINK_RE.sub(target, text)
 
 
+def engine_order(engine: str) -> tuple[int, int]:
+    """5.10 after 5.9."""
+    major, minor = engine.split(".")
+    return int(major), int(minor)
+
+
+def latest_downloads(release: dict) -> dict | None:
+    """The zips of a published release: its version, tag, and each zip's name, engine, platform and URL.
+
+    Every zip must carry the tag's version. Windows comes first, then macOS,
+    each with the newest engine first. None without a zip.
+    """
+    tag = release.get("tag_name")
+    found = TAG_RE.match(tag) if isinstance(tag, str) else None
+    if not found or release.get("draft") or release.get("prerelease"):
+        return None
+    version = found.group(1)
+    zips = []
+    for asset in release.get("assets") or []:
+        name = asset.get("name") if isinstance(asset, dict) else None
+        match = ASSET_RE.match(name) if isinstance(name, str) else None
+        if match and match.group(1) == version and asset.get("state", "uploaded") == "uploaded":
+            engine = f"{int(match.group(2))}.{int(match.group(3))}"
+            zips.append({"name": name, "engine": engine, "platform": match.group(4),
+                         "url": f"{REPO}/releases/download/{tag}/{name}"})
+    if not zips:
+        return None
+    zips.sort(key=lambda z: (list(PLATFORMS).index(z["platform"]), tuple(-n for n in engine_order(z["engine"]))))
+    return {"version": version, "tag": tag, "assets": zips}
+
+
+def key(zip_: dict) -> str:
+    """The zip's address under download/latest/, spelled as in its name: UE5.8-Win64."""
+    return f"UE{zip_['engine']}-{zip_['platform']}"
+
+
+def rows(latest: dict | None) -> list[tuple[str, str, dict | None]]:
+    """(platform, engine, its zip or None) for each system and every supported engine, or newer one with a zip."""
+    zips = {(z["platform"], z["engine"]): z for z in (latest or {}).get("assets", [])}
+    engines = sorted({*SUPPORTED, *(engine for _, engine in zips)}, key=engine_order, reverse=True)
+    return [(platform, engine, zips.get((platform, engine))) for platform in PLATFORMS for engine in engines]
+
+
+def systems(pairs: list[tuple[str, str]]) -> str:
+    """"Windows with Unreal 5.6, 5.7 or 5.8, and macOS with Unreal 5.8" for (platform, engine) pairs."""
+    parts = []
+    for platform, label in PLATFORMS.items():
+        engines = sorted({engine for p, engine in pairs if p == platform}, key=engine_order)
+        if engines:
+            listed = engines[0] if len(engines) == 1 else f"{', '.join(engines[:-1])} or {engines[-1]}"
+            parts.append(f"{label} with Unreal {listed}")
+    return ", and ".join(parts)
+
+
+def download_items(latest: dict | None, link, installer: str) -> str:
+    """One list item per system and engine: a link to its zip, or to the installer without one."""
+    items = []
+    for platform, engine, zip_ in rows(latest):
+        label = f"{PLATFORMS[platform]}, Unreal {engine}"
+        if zip_:
+            items.append(f'  <li><a href="{html.escape(link(zip_))}">{html.escape(label)}</a> <code>{html.escape(zip_["name"])}</code></li>')
+        else:
+            items.append(f'  <li>{html.escape(label)}: no zip, <a href="{installer}">use the installer</a></li>')
+    return "\n".join(items)
+
+
+def install_html(latest: dict | None, releases: str) -> str:
+    """The index page's install section: the release zips, then the installer for the rest."""
+    have = [(platform, engine) for platform, engine, zip_ in rows(latest) if zip_]
+    lack = [(platform, engine) for platform, engine, zip_ in rows(latest) if not zip_ and engine in SUPPORTED]
+    zips = ""
+    if latest:
+        # Relative links: counted by the middleware on unreal.scenario.com, static redirects on Pages.
+        items = download_items(latest, lambda z: f"download/latest/{key(z)}", "#installer")
+        zips = INSTALL_ZIPS.format(systems=html.escape(systems(have)), items=items)
+    installer = systems(lack) or "Other Unreal versions, or from source"
+    return INSTALL.format(zips=zips, installer=html.escape(installer), releases=html.escape(releases))
+
+
+def write_download(output: pathlib.Path, latest: dict | None) -> None:
+    """download/latest.json for the middleware, and download/latest/ pages for the Pages address."""
+    folder = output / "download"
+    (folder / "latest").mkdir(parents=True, exist_ok=True)
+    fields = {"version": "", "tag": "", "assets": []} if latest is None else latest
+    (folder / "latest.json").write_text(json.dumps(fields, indent=2) + "\n", encoding="utf-8")
+    releases = f"{REPO}/releases"
+    if latest is None:
+        page = REDIRECT_PAGE.format(url=html.escape(releases), label="Scenario for Unreal Engine releases")
+        (folder / "latest" / "index.html").write_text(page, encoding="utf-8")
+        return
+    items = download_items(latest, lambda z: z["url"], "../../#installer")
+    page = LIST_PAGE.format(version=html.escape(latest["version"]), items=items, releases=html.escape(releases))
+    (folder / "latest" / "index.html").write_text(page, encoding="utf-8")
+    for zip_ in latest["assets"]:
+        (folder / "latest" / key(zip_)).mkdir()
+        label = f"Download {zip_['name']}"
+        page = REDIRECT_PAGE.format(url=html.escape(zip_["url"]), label=html.escape(label))
+        (folder / "latest" / key(zip_) / "index.html").write_text(page, encoding="utf-8")
+
+
 def render(source: pathlib.Path, docs: pathlib.Path) -> tuple[str, str, list]:
     """Title (the first # heading), HTML body and the contents (each h2 with its h3s) of one Markdown page."""
+    # Imported here, so the tests of the download files need no markdown package.
+    import markdown
+
     text = source.read_text(encoding="utf-8")
     title_match = re.match(r"\A\s*# ([^\n]+)\n+", text)
     title = title_match.group(1).strip() if title_match else source.stem.replace("_", " ").title()
@@ -130,7 +285,7 @@ def title_html(title: str) -> str:
     return f"{html.escape(head)}: <em>{html.escape(tail)}</em>" if sep else html.escape(title)
 
 
-def build(output: pathlib.Path, docs: pathlib.Path) -> None:
+def build(output: pathlib.Path, docs: pathlib.Path, release: dict | None = None) -> None:
     if output.exists() and any(output.iterdir()):
         raise SystemExit(f"{output} is not empty")
     missing = [source for source, _, _ in PAGES if not (docs / source).is_file()]
@@ -148,6 +303,12 @@ def build(output: pathlib.Path, docs: pathlib.Path) -> None:
     style, script = inline("site.css", "style"), inline("handbook.js", "script")
     releases = f"{REPO}/releases"
     hero = (output / "images/studio.png").is_file()
+    latest = latest_downloads(release or {})
+    write_download(output, latest)
+    zips_row = ""
+    if latest:
+        have = systems([(z["platform"], z["engine"]) for z in latest["assets"]])
+        zips_row = f'    <dt>Zips</dt><dd><a href="#downloads">{html.escape(have)}</a></dd>\n'
 
     for source, page, label in PAGES:
         title, content, contents = render(docs / source, docs)
@@ -166,9 +327,10 @@ def build(output: pathlib.Path, docs: pathlib.Path) -> None:
                 f'<p class="lead">{html.escape(description)}</p>\n'
                 f'<section class="panel" aria-labelledby="download">\n'
                 f'  <p class="eyebrow" id="download">Latest release</p>\n'
-                f'  <a class="button" href="{releases}/latest">Download {html.escape(version)}</a>\n'
+                f'  <a class="button" href="download/latest">Download {html.escape(latest["version"] if latest else version)}</a>\n'
                 f'  <dl>\n'
                 f'    <dt>Unreal Engine</dt><dd>{ENGINES}, editor plugin in C++</dd>\n'
+                f'{zips_row}'
                 f'    <dt>License</dt><dd>MIT</dd>\n'
                 f'    <dt>Source</dt><dd><a href="{REPO}">{REPO.removeprefix("https://")}</a></dd>\n'
                 f'  </dl>\n'
@@ -177,7 +339,7 @@ def build(output: pathlib.Path, docs: pathlib.Path) -> None:
             if hero:
                 lead += ('<img class="hero" src="images/studio.png" alt="The Scenario Studio tab in the '
                          'Unreal Editor" width="1600" height="1000">\n')
-            lead += INSTALL.format(releases=html.escape(releases))
+            lead += install_html(latest, releases)
         slots = {
             "page_title": html.escape(title if "Scenario" in title else f"{title} · Scenario for Unreal Engine"),
             "title": title_html(title),
@@ -197,7 +359,7 @@ def build(output: pathlib.Path, docs: pathlib.Path) -> None:
         rendered = re.sub(r"{{\s*(\w+)\s*}}", lambda m: slots[m.group(1)], template)
         (output / page).write_text(rendered, encoding="utf-8")
     (output / ".nojekyll").write_text("")
-    print(f"site {version}: {len(PAGES)} pages in {output}")
+    print(f"site {version}: {len(PAGES)} pages in {output}; download/latest: {', '.join(z['name'] for z in latest['assets']) if latest else 'the releases page'}")
 
 
 def main() -> int:
@@ -205,8 +367,11 @@ def main() -> int:
     parser.add_argument("--output", type=pathlib.Path, required=True)
     parser.add_argument("--docs", type=pathlib.Path, default=ROOT / "docs",
                         help="folder holding the Markdown pages (default: docs/), for trial builds")
+    parser.add_argument("--release", type=pathlib.Path,
+                        help="GitHub's JSON for the latest release, which download/latest points at")
     args = parser.parse_args()
-    build(args.output.resolve(), args.docs.resolve())
+    release = json.loads(args.release.read_text(encoding="utf-8")) if args.release else None
+    build(args.output.resolve(), args.docs.resolve(), release if isinstance(release, dict) else None)
     return 0
 
 
