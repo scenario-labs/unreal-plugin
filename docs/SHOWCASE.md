@@ -5,8 +5,8 @@ Scenario for Unreal Engine adds a Studio tab and a quick composer to the Unreal 
 <p class="cta"><a class="button" href="#install">Install</a> <a class="button-quiet" href="USER_GUIDE.md">Open the handbook</a> <a class="button-quiet" href="https://github.com/scenario-labs/unreal-plugin">Source on GitHub</a></p>
 
 <figure class="shot">
-<video src="media/outpost/film.mp4" poster="media/outpost/film.webp" controls playsinline preload="none" width="1920" height="1080" aria-label="Outpost Seven, a 30 second film of one Unreal level built with Scenario"></video>
-<figcaption>Outpost Seven, 30 s: the level of <a href="#the-example-outpost-seven-in-eleven-steps">the example</a>, rendered in Unreal with Movie Render Queue. The cameras come from the kit's <code>make_film</code>, the score from ElevenLabs Music v2.5.</figcaption>
+<video src="media/outpost/hero.mp4" poster="media/outpost/hero.webp" autoplay muted loop playsinline preload="metadata" width="1600" height="1066" aria-label="A Mars outpost at dusk: a shuttle lifts off the landing pad as the camera pushes in"></video>
+<figcaption>Outpost Seven, the level of <a href="#the-example-outpost-seven-in-eleven-steps">the example</a>: its concept painting set in motion with Kling V4 (<a href="#7-video-on-a-media-plate">step 7</a>). The 30 s film of the level is in <a href="#10-film-the-level">step 10</a>.</figcaption>
 </figure>
 
 ## How it works
@@ -192,10 +192,7 @@ The **Video** lane makes clips as MP4 with a File Media Source and shows them on
 
 > A glowing green radar sweep on a dark control-room screen: a rotating beam, blips appearing and fading, a faint range grid, flat screen view, seamless loop
 
-<figure class="shot">
-<video src="media/outpost/hero.mp4" poster="media/outpost/hero.webp" autoplay muted loop playsinline preload="none" width="1600" height="1066" aria-label="The concept painting in motion: a shuttle lifts off the landing pad as the camera pushes in"></video>
-<figcaption>The concept from step 1, widened with GPT Image 2.5 Flare (14.75 CU) and set in motion by Kling V4 from it as the start frame: 10 s at 1080p, 470 CU.</figcaption>
-</figure>
+The clip at the top of the page is the concept from step 1, widened with GPT Image 2.5 Flare (14.75 CU) and set in motion by Kling V4 from it as the start frame: 10 s at 1080p, 470 CU.
 
 ## 8. Sound and music
 
@@ -229,7 +226,12 @@ The kit turns Scenario results into something to play or watch. Agents call it t
 
 ## 10. Film the level
 
-`make_film` built a Level Sequence of five shots around the habitat (aerial, orbit, walk, orbit, aerial) with cuts, fades and the score; `render_film` rendered it with Movie Render Queue at 1080p, high quality. With ffmpeg installed, `render_film` also encodes the MP4 with its music; without it, it leaves the image sequence. The film is at the top of this page.
+`make_film` built a Level Sequence of five shots around the habitat (aerial, orbit, walk, orbit, aerial) with cuts, fades and the score; `render_film` rendered it with Movie Render Queue at 1080p, high quality. With ffmpeg installed, `render_film` also encodes the MP4 with its music; without it, it leaves the image sequence.
+
+<figure class="shot">
+<video src="media/outpost/film.mp4" poster="media/outpost/film.webp" controls playsinline preload="none" width="1920" height="1080" aria-label="Outpost Seven, a 30 second film of the level"></video>
+<figcaption>Outpost Seven, 30 s, rendered in Unreal with Movie Render Queue. The cameras come from <code>make_film</code>, the score from ElevenLabs Music v2.5.</figcaption>
+</figure>
 
 ## 11. Hand it to an agent
 
