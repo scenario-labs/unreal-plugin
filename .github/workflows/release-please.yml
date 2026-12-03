@@ -168,9 +168,12 @@ jobs:
         env:
           GH_TOKEN: ${{ steps.app-token.outputs.token }}
           APP_SLUG: ${{ steps.app-token.outputs.app-slug }}
-          BRANCH: ${{ fromJSON(steps.release-pr.outputs.pr).headBranchName }}
+          # Read in the script: a step's env is evaluated even when its if is false, and
+          # fromJSON of the empty output (no release PR after a publish) fails the job.
+          PR: ${{ steps.release-pr.outputs.pr }}
         run: |
           set -euo pipefail
+          BRANCH="$(jq -r .headBranchName <<<"$PR")"
           case "$BRANCH" in release-please--*) ;; *) echo "::error::Not a release-please branch"; exit 1 ;; esac
           python3 tools/release/release.py sync-version release-pr/Plugins/Scenario/Scenario.uplugin release-pr/.release-please-manifest.json
           cd release-pr
