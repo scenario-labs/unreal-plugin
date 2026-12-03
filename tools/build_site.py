@@ -100,7 +100,7 @@ INSTALL = """<h2 id="install">Install</h2>
   <li>Open the project. If Unreal asks, enable Scenario in <strong>Edit &gt; Plugins</strong> and restart the editor.</li>
   <li>Click the <strong>Scenario</strong> button in the level editor toolbar and sign in.</li>
 </ol>
-<p class="note">The zips are not signed yet. If macOS says the plugin's libraries cannot be opened, open Terminal, run <code>xattr -dr com.apple.quarantine &lt;Project&gt;/Plugins/Scenario</code> with your project's folder, and open the project again.</p>
+<p class="note">The zips are not signed yet. If macOS says the plugin's libraries cannot be opened, open Terminal, run <code>xattr -dr com.apple.quarantine "&lt;Project&gt;/Plugins/Scenario"</code> with your project's folder, and open the project again.</p>
 {other}"""
 # For a system and Unreal version without a zip: the installer, described in the README.
 INSTALLER = """<p id="installer"><strong>{systems}:</strong> no zip yet. The <a href="{repo}#install">installer</a> builds the plugin on your computer for your project; it needs {tools}.</p>
