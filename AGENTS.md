@@ -197,6 +197,7 @@ authorization for the project and budget first.
 | `project.yml` | non-draft PRs, when opened, reopened or marked ready (not Dependabot's) | adds them to the Plugins project (31) |
 | `scorecard.yml` | weekly, `main` | OpenSSF Scorecard |
 | `release-please.yml` | `main`; by hand from `tools/release/attach.sh` | keeps the release PR open; merging it drafts the release; the publish job checks the attached zips and publishes the draft ([RELEASING.md](RELEASING.md)) |
+| `publish-changelog.yml` | a published `unreal-plugin-v*` release; by hand with a tag | posts its notes to the changelog on www.scenario.com, under Plugins - Unreal |
 
 No engine build runs on GitHub. For a release, `tools/release/build-win64.ps1`
 builds, tests and packs the Windows zips with Unreal 5.6, 5.7 and 5.8, and

@@ -20,7 +20,9 @@ Releases are made by release-please (`.github/workflows/release-please.yml`), as
 6. On a Mac with Unreal 5.8, from an up-to-date `main`, run `tools/release/attach.sh` with the three Windows zips as arguments. It finds the draft, stops if a Windows zip is missing, checks the Windows zips against its commit, checks out that commit in a private folder under `/tmp` (outside your home folder, for the same reason), runs `tools/build.sh --host` and `tools/test.sh`, packs `Scenario-X.Y.Z-UE5.8-Mac.zip` (`Plugins/Scenario/` only, without `Intermediate/`), writes `SHA256SUMS` for every zip, attaches them to the draft and starts the publish job.
 7. The publish job (the same workflow, run from `main` with the tag) checks that the draft was made by the release App and that `Scenario.uplugin` at its commit has this version. The release must carry every zip `tools/release/release.py zip-names X.Y.Z` prints: Windows for Unreal 5.6, 5.7 and 5.8, and macOS for 5.8. Each must have been built with the Unreal version its name gives and hold the library of every module. Every zip must be listed in `SHA256SUMS` with its hash, match the draft's file, hold `Plugins/Scenario/` only, carry the same version, and have the commit's `Source/`, `Resources/` and `Content/` byte for byte, which `BuildPlugin` copies unchanged: a zip built from another commit fails. No file may name a folder in a user's home (`/Users/<name>/`, `C:\Users\<name>\`), so a zip built there fails too. If the draft's commit and files are still the ones checked, the job publishes that release, which creates the tag, and opens the next release pull request. `attach.sh` runs the same file checks before uploading. GitHub cannot publish on a condition, so the job reads the release once more after publishing and fails if its files changed in that last moment; only one person runs `attach.sh` for a release.
 
-While a draft waits for its zips, pushes to `main` open no release pull request: the workflow reports the waiting draft instead. The docs site rebuilds after the release commit, since it changes `Scenario.uplugin`.
+8. Publishing starts `.github/workflows/publish-changelog.yml`, which posts the release notes to the changelog on www.scenario.com (Plugins - Unreal), and the docs site rebuilds with the new zips in its download panel.
+
+While a draft waits for its zips, pushes to `main` open no release pull request: the workflow reports the waiting draft instead. The docs site also rebuilds after the release commit, since it changes `Scenario.uplugin`.
 
 The tags `v0.2.0` and `v0.2.1` were made by hand before release-please; its tags are `unreal-plugin-vX.Y.Z`.
 
@@ -39,6 +41,7 @@ On the Windows PC: Unreal 5.6, 5.7 and 5.8, Git, and Visual Studio's C++ tools a
 - **Build or tests fail in `build-win64.ps1` or `attach.sh`:** nothing was attached. Fix the problem in a pull request to `main`, point the draft at the merged fix (`gh release edit unreal-plugin-vX.Y.Z --target <sha>`, with the fix named in the draft's notes, since no changelog entry will list it), move `Build/release-X.Y.Z/` away (on both machines) and build again.
 - **The publish job fails its checks:** fix the files with `tools/release/attach.sh --no-publish` and the Windows zips (move `Build/release-X.Y.Z/` away first), then rerun it with `gh workflow run release-please.yml --ref main -f tag=unreal-plugin-vX.Y.Z`.
 - **The release pull request was not reopened after a publish:** the next push to `main` opens it.
+- **The release notes are missing from www.scenario.com/changelog:** rerun the failed `publish-changelog` job, or start it by hand with `gh workflow run publish-changelog.yml --ref main -f tag=unreal-plugin-vX.Y.Z`. It skips a version the changelog already has.
 
 ## Check a release
 
