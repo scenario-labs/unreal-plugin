@@ -5,7 +5,7 @@ From install to a first generated asset in your level in about two minutes. You 
 ## 1. Install
 
 1. Close the editor.
-2. [Download](USER_GUIDE.md#downloads) the zip for your system and Unreal version: Windows with Unreal 5.6, 5.7 or 5.8, or macOS with Unreal 5.8. For macOS with Unreal 5.6 or 5.7, see [Install](USER_GUIDE.md#install).
+2. [Download](https://unreal.scenario.com/#install) the zip for your system and Unreal version: Windows with Unreal 5.6, 5.7 or 5.8, or macOS with Unreal 5.8. For macOS with Unreal 5.6 or 5.7, see [Install](https://unreal.scenario.com/#install).
 3. Unzip it into your project so the folder reads `<Project>/Plugins/Scenario/Scenario.uplugin`.
 4. Open the project.
 5. On macOS, if the editor says the plugin's libraries cannot be opened, macOS blocked the downloaded files: the zips are not signed yet. Run this once in Terminal, with your project's folder, then reopen the project:
