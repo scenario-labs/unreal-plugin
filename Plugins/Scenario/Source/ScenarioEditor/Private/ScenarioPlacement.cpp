@@ -5,6 +5,7 @@
 #include "Components/AudioComponent.h"
 #include "Components/StaticMeshComponent.h"
 #include "Editor.h"
+#include "Engine/CollisionProfile.h"
 #include "Engine/Selection.h"
 #include "Engine/SkeletalMesh.h"
 #include "Engine/StaticMesh.h"
@@ -55,6 +56,25 @@ namespace
 	UStaticMesh* BasicShape(const TCHAR* Name)
 	{
 		return LoadObject<UStaticMesh>(nullptr, *FString::Printf(TEXT("/Engine/BasicShapes/%s.%s"), Name, Name));
+	}
+
+	FBox MeshBounds(const UObject* Mesh)
+	{
+		if (const UStaticMesh* StaticMesh = Cast<UStaticMesh>(Mesh))
+		{
+			return StaticMesh->GetBoundingBox();
+		}
+		if (const USkeletalMesh* SkeletalMesh = Cast<USkeletalMesh>(Mesh))
+		{
+			return SkeletalMesh->GetBounds().GetBox();
+		}
+		return FBox(ForceInit);
+	}
+
+	/** No collision that lasts: the profile, not just the flag, which saving the actor can reset to the class's profile. */
+	void TurnOffCollision(UPrimitiveComponent* Component)
+	{
+		Component->SetCollisionProfileName(UCollisionProfile::NoCollision_ProfileName);
 	}
 }
 
@@ -193,53 +213,87 @@ FRotator ScenarioPlacement::FacingCamera(const FVector& Location)
 
 AActor* ScenarioPlacement::SpawnMesh(UObject* Mesh, const FScenarioPlaceOptions& Options, const FString& Label, FScenarioChangeReport& Report)
 {
+	TArray<AActor*> Spawned;
+	return SpawnMeshParts({ Mesh }, Options, Label, Report, Spawned);
+}
+
+AActor* ScenarioPlacement::SpawnMeshParts(const TArray<UObject*>& Parts, const FScenarioPlaceOptions& Options, const FString& Label, FScenarioChangeReport& Report, TArray<AActor*>& Spawned)
+{
+	TArray<UObject*> Meshes;
 	FBox Bounds(ForceInit);
-	if (const UStaticMesh* StaticMesh = Cast<UStaticMesh>(Mesh))
+	for (UObject* Part : Parts)
 	{
-		Bounds = StaticMesh->GetBoundingBox();
+		if (Cast<UStaticMesh>(Part) || Cast<USkeletalMesh>(Part))
+		{
+			Meshes.Add(Part);
+			const FBox PartBounds = MeshBounds(Part);
+			if (PartBounds.IsValid)
+			{
+				Bounds += PartBounds;
+			}
+		}
 	}
-	else if (const USkeletalMesh* SkeletalMesh = Cast<USkeletalMesh>(Mesh))
-	{
-		Bounds = SkeletalMesh->GetBounds().GetBox();
-	}
-	else
+	if (Meshes.Num() == 0)
 	{
 		Report.Warnings.Add(TEXT("Nothing to place: the import made no mesh."));
 		return nullptr;
 	}
 	const double Radius = Bounds.IsValid ? Bounds.GetExtent().Size() : 50.0;
 	FVector Point = Location(Options, static_cast<float>(FMath::Max(300.0, Radius * 3.0)), true);
-	// Rest the mesh on the ground whatever its pivot.
+	// Rest the model on the ground whatever its pivot.
 	if (Bounds.IsValid)
 	{
 		Point.Z -= Bounds.Min.Z;
 	}
 	const FRotator Rotation = FacingCamera(Point);
 
-	AActor* Actor = nullptr;
-	if (UStaticMesh* StaticMesh = Cast<UStaticMesh>(Mesh))
+	AActor* Root = nullptr;
+	const int32 Before = Spawned.Num();
+	for (int32 Index = 0; Index < Meshes.Num(); ++Index)
 	{
-		AStaticMeshActor* MeshActor = Cast<AStaticMeshActor>(Spawn(AStaticMeshActor::StaticClass(), Point, Rotation, Label, Report));
-		if (MeshActor)
+		const FString PartLabel = Index == 0 ? Label : FString::Printf(TEXT("%s part %d"), *Label, Index + 1);
+		AActor* Actor = nullptr;
+		if (UStaticMesh* StaticMesh = Cast<UStaticMesh>(Meshes[Index]))
 		{
-			MeshActor->GetStaticMeshComponent()->SetStaticMesh(StaticMesh);
-			if (UScenarioProjectSettings::Get().MeshCollision == EScenarioMeshCollision::None)
+			AStaticMeshActor* MeshActor = Cast<AStaticMeshActor>(Spawn(AStaticMeshActor::StaticClass(), Point, Rotation, PartLabel, Report));
+			if (MeshActor)
 			{
-				MeshActor->GetStaticMeshComponent()->SetCollisionEnabled(ECollisionEnabled::NoCollision);
+				MeshActor->GetStaticMeshComponent()->SetStaticMesh(StaticMesh);
+				if (UScenarioProjectSettings::Get().MeshCollision == EScenarioMeshCollision::None)
+				{
+					TurnOffCollision(MeshActor->GetStaticMeshComponent());
+				}
 			}
+			Actor = MeshActor;
 		}
-		Actor = MeshActor;
-	}
-	else if (USkeletalMesh* SkeletalMesh = Cast<USkeletalMesh>(Mesh))
-	{
-		ASkeletalMeshActor* MeshActor = Cast<ASkeletalMeshActor>(Spawn(ASkeletalMeshActor::StaticClass(), Point, Rotation, Label, Report));
-		if (MeshActor)
+		else if (USkeletalMesh* SkeletalMesh = Cast<USkeletalMesh>(Meshes[Index]))
 		{
-			MeshActor->GetSkeletalMeshComponent()->SetSkeletalMesh(SkeletalMesh);
+			ASkeletalMeshActor* MeshActor = Cast<ASkeletalMeshActor>(Spawn(ASkeletalMeshActor::StaticClass(), Point, Rotation, PartLabel, Report));
+			if (MeshActor)
+			{
+				MeshActor->GetSkeletalMeshComponent()->SetSkeletalMesh(SkeletalMesh);
+			}
+			Actor = MeshActor;
 		}
-		Actor = MeshActor;
+		if (!Actor)
+		{
+			continue;
+		}
+		Spawned.Add(Actor);
+		if (!Root)
+		{
+			Root = Actor;
+		}
+		else
+		{
+			Actor->AttachToActor(Root, FAttachmentTransformRules::KeepWorldTransform);
+		}
 	}
-	return Actor;
+	if (Root && Spawned.Num() - Before > 1)
+	{
+		Report.Checks.Add(FString::Printf(TEXT("Parts: %d, placed together and attached to %s: move it to move them all."), Spawned.Num() - Before, *Root->GetActorLabel()));
+	}
+	return Root;
 }
 
 AActor* ScenarioPlacement::SpawnImagePlane(UMaterialInterface* Material, float Aspect, const FScenarioPlaceOptions& Options, const FString& Label, FScenarioChangeReport& Report)
@@ -348,7 +402,8 @@ AActor* ScenarioPlacement::SpawnSkySphere(UMaterialInterface* Material, const FS
 	Component->SetStaticMesh(Sphere);
 	Component->SetMaterial(0, Material);
 	Component->SetCastShadow(false);
-	Component->SetCollisionEnabled(ECollisionEnabled::NoCollision);
+	// The player starts inside the sphere.
+	TurnOffCollision(Component);
 	return Actor;
 }
 

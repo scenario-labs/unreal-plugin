@@ -298,5 +298,8 @@ def dress_template(name, template="platforming", floor_material=None, block_mate
     mode = common.world().get_world_settings().get_editor_property("default_game_mode")
     report["game_mode"] = mode.get_name() if mode else "project default"
     common.save_level()
+    # Until the copy is opened again from disk, Play leaves out every actor it took from the template:
+    # no floor, no walls.
+    common.levels().load_level(path)
     report["next"] = "play_level to try it, or make_game to add pickups and a goal on top."
     return report

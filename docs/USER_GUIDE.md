@@ -91,6 +91,7 @@ Notes:
 - Some material models return a map named smoothness. PATINA's holds roughness values, so the import uses it as roughness. For a model whose map is real smoothness, turn **Invert smoothness** on in Project Settings: the import then keeps the smoothness texture and adds an inverted copy (roughness = 1 - smoothness, name ending in `_R`) that the material instance uses.
 - The PBR parent material matches the project's renderer: `M_Scenario_PBR` (legacy graph) when Substrate is off, `M_Scenario_PBR_Substrate` (a Substrate slab) when it is on. The import notice and the result's checks name the one used.
 - Meshes are imported with the plugin's own settings, whatever the last import dialog said: 1 unit = 1 cm, simple collision, Nanite per Project Settings, no generated lightmap UVs (Lumen does not use them), materials and textures imported. A mesh with a translucent material slot is left without Nanite. The result's checks give one line per rule.
+- A model in parts (Claude Opus 5.5 3D keeps moving parts apart) lands whole: one actor per part, all attached to the first, so moving it moves the model.
 - When an optional engine plugin is missing, the asset is still imported but not placed. In version 0.2 the message naming the plugin to enable in **Edit > Plugins** reaches agents and scripts only, in the result's warnings.
 
 ### Next steps on a result
