@@ -1,5 +1,24 @@
 # Changelog
 
+## [0.3.1](https://github.com/scenario-labs/unreal-plugin/compare/unreal-plugin-v0.3.0...unreal-plugin-v0.3.1) (2026-12-03)
+
+
+### Bug Fixes
+
+* **agent:** make dress_template levels playable right away ([3338ea1](https://github.com/scenario-labs/unreal-plugin/commit/3338ea11136b4c0687de802375d89e51799c8cba))
+* **editor:** place every part of a 3D result, keep placed skies without collision ([3338ea1](https://github.com/scenario-labs/unreal-plugin/commit/3338ea11136b4c0687de802375d89e51799c8cba))
+
+
+### Documentation
+
+* **docs:** open unreal.scenario.com with Outpost Seven, every lane on one level ([1416276](https://github.com/scenario-labs/unreal-plugin/commit/14162761d2286113551a414ff2413ef982098663))
+* **docs:** write the handbook for Unreal users, every zip at the top ([8fb34af](https://github.com/scenario-labs/unreal-plugin/commit/8fb34afa830c8baa2a6cc52ac212a61a426b7430))
+
+
+### Continuous Integration
+
+* **release:** post release notes to the www.scenario.com changelog ([8fb34af](https://github.com/scenario-labs/unreal-plugin/commit/8fb34afa830c8baa2a6cc52ac212a61a426b7430))
+
 ## [0.3.0](https://github.com/scenario-labs/unreal-plugin/compare/unreal-plugin-v0.2.1...unreal-plugin-v0.3.0) (2026-12-02)
 
 
