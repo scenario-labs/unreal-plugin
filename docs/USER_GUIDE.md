@@ -1,4 +1,4 @@
-# Scenario for Unreal Engine: user guide
+# Scenario for Unreal Engine: handbook
 
 Version 0.3.1 <!-- x-release-please-version -->
 
@@ -6,7 +6,7 @@ Scenario for Unreal Engine brings every Scenario model into the Unreal Editor: i
 
 New here? [Download and install](https://unreal.scenario.com/#install) the plugin, then the [quick start](QUICK_START.md) takes two minutes.
 
-The examples in this handbook come from one level, Outpost Seven: the Third Person template's grey blocks turned into a Mars outpost, a game and a film, every result made in the Studio. [From a blockout to an outpost](SHOWCASE.md) follows it step by step.
+The examples in this handbook come from one level, Outpost Seven: the Third Person template's grey blocks turned into a Mars outpost, a game and a film, every result made in the Studio. The [user guide](SHOWCASE.md#the-example-outpost-seven-in-eleven-steps) follows it step by step.
 
 ## 1. Sign in
 
@@ -91,7 +91,7 @@ The folder button above **Generate** shows where results go; click it to choose 
 
 ### In Outpost Seven
 
-Each lane once, on the same level; the full story with every prompt is in [From a blockout to an outpost](SHOWCASE.md).
+Each lane once, on the same level; the full story with every prompt is in the [user guide](SHOWCASE.md#the-example-outpost-seven-in-eleven-steps).
 
 | Lane | Result | Model, settings and price |
 |---|---|---|
@@ -106,7 +106,7 @@ Each lane once, on the same level; the full story with every prompt is in [From 
 
 ### Which model
 
-The same habitat prompt with the 3D lane's three recommended models and Claude Opus 5.5 3D, each rendered in the same place at the same length. More in [From a blockout to an outpost](SHOWCASE.md#which-model).
+The same habitat prompt with the 3D lane's three recommended models and Claude Opus 5.5 3D, each rendered in the same place at the same length. More in the [user guide](SHOWCASE.md#which-model).
 
 | Rodin Gen-2.5, 60 CU | Meshy 7.1, 120 CU | Tripo P2, 240 CU | Claude Opus 5.5 3D, 300 CU |
 |---|---|---|---|
@@ -216,11 +216,11 @@ With **Change this project** on (Agent page, **Permissions**), an agent can lay 
 
 The kit saves the levels it creates and never saves your other levels. Films need the Sequencer Scripting and Movie Render Queue plugins.
 
-In Outpost Seven, `make_game` turned the dressed level into "Last Light at Outpost Seven": seven oxygen canisters to collect, the habitat's airlock as the goal, a timer, the Scenario score and a HUD. `make_film` and `render_film` made [its 30 s film](SHOWCASE.md#outpost-seven).
+In Outpost Seven, `make_game` turned the dressed level into "Last Light at Outpost Seven": seven oxygen canisters to collect, the habitat's airlock as the goal, a timer, the Scenario score and a HUD. `make_film` and `render_film` made [its 30 s film](SHOWCASE.md).
 
 | The game | The film |
 |---|---|
-| <img src="media/outpost/game.webp" alt="Play in the editor: the HUD reads Last Light at Outpost Seven, 0 of 7 oxygen canisters, and a timer" width="300"> | [<img src="media/outpost/film.webp" alt="A frame of the film: the habitat under the canyon at dusk" width="300">](SHOWCASE.md#outpost-seven) |
+| <img src="media/outpost/game.webp" alt="Play in the editor: the HUD reads Last Light at Outpost Seven, 0 of 7 oxygen canisters, and a timer" width="300"> | [<img src="media/outpost/film.webp" alt="A frame of the film: the habitat under the canyon at dusk" width="300">](SHOWCASE.md) |
 
 Setup, tools and examples: [Scenario MCP guide](MCP_GUIDE.md). Python, Blueprints and the command line use the same features: see [Scripts and the command line](MCP_GUIDE.md#9-scripts-and-the-command-line).
 

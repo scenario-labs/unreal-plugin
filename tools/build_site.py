@@ -92,8 +92,9 @@ LIST_PAGE = """<!doctype html>
 </body>
 </html>
 """
-INSTALL = """<h2 id="install">Install</h2>
-<ol>
+# The install steps, in place of the <!-- install-steps --> line under the home page's Install heading.
+INSTALL_MARKER = "<!-- install-steps -->"
+INSTALL = """<ol>
   <li>Close Unreal Engine.</li>
   <li>{download}</li>
   <li>Unzip it into your project, so that <code>Scenario.uplugin</code> sits at <code>&lt;Project&gt;/Plugins/Scenario/Scenario.uplugin</code>. Create the <code>Plugins</code> folder if the project has none. To update, replace the <code>Scenario</code> folder.</li>
@@ -145,7 +146,10 @@ def rewrite_links(text: str, docs: pathlib.Path) -> str:
         kind = "tree" if path.endswith("/") else "blob"
         return f"{bang}]({REPO}/{kind}/main/{relative}{suffix})"
 
-    return LINK_RE.sub(target, text)
+    text = LINK_RE.sub(target, text)
+    # Raw HTML links to a page, such as a button: <a href="USER_GUIDE.md">.
+    return re.sub(r'href="([A-Z_]+\.md)(#[^"]*)?"',
+                  lambda m: f'href="{pages[m.group(1)]}{m.group(2) or ""}"' if m.group(1) in pages else m.group(0), text)
 
 
 def engine_order(engine: str) -> tuple[int, int]:
@@ -245,7 +249,7 @@ def panel_html(latest: dict | None, releases: str) -> str:
 
 
 def install_html(latest: dict | None, releases: str) -> str:
-    """The index page's install section: the steps for a zip, then the installer for what has none."""
+    """The home page's install steps: the steps for a zip, then the installer for what has none."""
     if latest:
         download = 'Download the zip for your system and Unreal version from <a href="#downloads">the list above</a>.'
     else:
@@ -362,12 +366,12 @@ def build(output: pathlib.Path, docs: pathlib.Path, release: dict | None = None)
         lead = ""
         if index:
             # The page's own introduction, up to its first section, opens it, then the downloads; the
-            # install steps come before the last section.
+            # install steps go under its Install heading.
+            if INSTALL_MARKER not in content:
+                raise SystemExit(f"{source} needs a {INSTALL_MARKER} line under its Install heading")
             intro, found, rest = content.partition("<h2")
-            last = rest.rfind("<h2")
-            content = found + rest[:last] + install_html(latest, releases) + "<h2" + rest[last + 3:] if last >= 0 else found + rest + install_html(latest, releases)
+            content = (found + rest).replace(INSTALL_MARKER, install_html(latest, releases))
             lead = intro.replace("<p>", '<p class="lead">', 1) + "\n" + panel_html(latest, releases) + forward_script(moved, "handbook.html")
-            toc.insert(len(toc) - 1 if toc else 0, ("install", "Install", []))
         slots = {
             "page_title": html.escape(title if "Scenario" in title else f"{title} · Scenario for Unreal Engine"),
             "title": title_html(title),

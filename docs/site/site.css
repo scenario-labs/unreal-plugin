@@ -100,6 +100,41 @@ main { min-width: 0; }
 .panel-more, .panel-note { font-size: .85rem; color: var(--muted); }
 .panel-note { margin: 1.1rem 0 0; }
 
+/* User guide home: call to action, how it works, four words, part breaks and step cards,
+   in the layout of the other Scenario plugin sites (maya.scenario.com, photoshop.scenario.com) */
+.handbook .cta { display: flex; flex-wrap: wrap; gap: .6rem; margin: 1.4rem 0 1.8rem; }
+.handbook .cta a { min-height: 44px; display: inline-flex; align-items: center; }
+.button-quiet { display: inline-block; white-space: nowrap; background: var(--bg); color: var(--fg); border: 1px solid var(--border); border-radius: var(--radius); padding: .65rem 1.1rem; font: 500 .9rem/1.2 var(--sans); text-decoration: none; }
+.button-quiet:hover { background: var(--card); color: var(--fg); border-color: #dcd6d0; }
+.handbook .flow { margin: 1.6rem 0 1.4rem; padding: 1.2rem; border: 1px solid var(--border); border-radius: 6px; background-color: var(--card); background-image: linear-gradient(var(--border) 1px, transparent 1px), linear-gradient(90deg, var(--border) 1px, transparent 1px); background-size: 32px 32px; display: grid; grid-template-columns: minmax(0, 1fr) 24px minmax(0, 1.2fr) 24px minmax(0, 1fr); align-items: center; gap: 0 .35rem; }
+.handbook .flow > * { min-width: 0; }
+.handbook .flow h4 { font: 500 .6rem/1.3 var(--mono); letter-spacing: .16em; text-transform: uppercase; color: var(--muted); margin: 0 0 .55rem; }
+.handbook .flow ul { list-style: none; margin: 0; padding: 0; display: grid; gap: .35rem; }
+.handbook .flow li { background: #fff; border: 1px solid #dcd6d0; border-left: 3px solid var(--muted); border-radius: 3px; padding: .42rem .6rem; font-size: .82rem; line-height: 1.3; margin: 0; }
+.handbook .flow .out li { border-left-color: #2f6b38; }
+.handbook .flow .arr { text-align: center; color: var(--muted); font: 400 1rem/1 var(--mono); }
+.handbook .flow .arr::before { content: "\2192"; }
+.handbook .flow .mid { background: #fff; border: 1px solid #dcd6d0; border-radius: 6px; padding: .85rem; box-shadow: 0 1px 2px rgba(37, 35, 34, .05), 0 24px 48px -24px rgba(37, 35, 34, .22); }
+.handbook .flow .acts { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .3rem; }
+.handbook .flow .acts span { background: var(--surface); border-radius: 3px; font-size: .78rem; line-height: 1.25; text-align: center; padding: .38rem .3rem; }
+.handbook .flow .pbtn { margin-top: .65rem; text-align: center; font: 600 13px/1 var(--sans); background: #2b2b2b; color: #f2f2f2; padding: 11px 10px; border-radius: 3px; }
+.handbook .flow .pnote { display: block; font-size: .75rem; color: var(--muted); text-align: center; margin-top: .35rem; }
+.handbook .flow .foot { grid-column: 1 / -1; margin-top: 1rem; display: grid; gap: .3rem; font-size: .82rem; color: var(--muted); }
+.handbook .flow .foot b { color: var(--fg); margin-right: .35rem; }
+.handbook .terms { display: grid; grid-template-columns: 8.5rem minmax(0, 1fr); gap: .7rem 1.2rem; margin: 1rem 0 1.2rem; }
+.handbook .terms dt { font-weight: 600; }
+.handbook .terms dd { margin: 0; }
+.handbook .part { margin: 5rem 0 0; padding: 1.1rem 0 0; border-top: 2px solid var(--fg); display: flex; justify-content: space-between; align-items: baseline; gap: .5rem 1rem; flex-wrap: wrap; }
+.handbook .part span { font: 500 .7rem var(--mono); letter-spacing: .2em; text-transform: uppercase; color: var(--primary); }
+.handbook .part em { font: italic 400 1.35rem var(--serif); color: var(--muted); }
+.handbook .part + h2 { border-top: 0; margin-top: 1.5rem; padding-top: 0; }
+.handbook .steps { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: .75rem; margin: 1.5rem 0 1rem; }
+.handbook .steps a { display: block; text-decoration: none; color: var(--fg); background: var(--card); border: 1px solid var(--border); border-radius: var(--radius); padding: 0 0 .6rem; font-size: .84rem; line-height: 1.3; }
+.handbook .steps a:hover { border-color: var(--primary); }
+.handbook .steps img { display: block; width: 100%; aspect-ratio: 4 / 3; object-fit: cover; border-radius: var(--radius) var(--radius) 0 0; margin-bottom: .5rem; }
+.handbook .steps b { display: inline-block; min-width: 1.4rem; margin: 0 .2rem 0 .6rem; font: 500 .75rem var(--mono); color: var(--primary); }
+.handbook .steps span { display: block; margin: .25rem .6rem 0; font: 500 .62rem var(--mono); letter-spacing: .12em; text-transform: uppercase; color: var(--muted); }
+
 /* Showcase: pictures and clips of the level, a Studio panel beside its result, grids of models */
 .handbook figure { margin: 1.5rem 0; }
 .handbook figure img, .handbook figure video { display: block; width: 100%; height: auto; background: #1b1918; border: 1px solid var(--border); border-radius: var(--radius); }
@@ -148,6 +183,12 @@ main { min-width: 0; }
   .panel dl { grid-template-columns: 1fr; gap: .4rem; }
   .panel dd + dt { margin-top: .5rem; }
   .handbook h1 em { white-space: normal; }
+  .handbook .flow { grid-template-columns: minmax(0, 1fr); padding: .9rem; }
+  .handbook .flow .arr { padding: .45rem 0; }
+  .handbook .flow .arr::before { content: "\2193"; }
+  .handbook .terms { grid-template-columns: minmax(0, 1fr); gap: .1rem; }
+  .handbook .terms dd { margin-bottom: .8rem; }
+  .handbook .part { margin-top: 3.5rem; }
   .handbook .grid, .handbook .grid-3 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .handbook .pair, .handbook .grid-2 { grid-template-columns: minmax(0, 1fr); }
 }
