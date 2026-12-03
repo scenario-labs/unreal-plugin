@@ -41,6 +41,12 @@ import sys
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 REPO = "https://github.com/scenario-labs/unreal-plugin"
+# The link previews (Open Graph, X) need absolute addresses.
+SITE_URL = "https://unreal.scenario.com/"
+# The 1200 x 630 card, rendered with scenario-labs/components' `components og`
+# (title "Scenario for Unreal Engine", the Outpost Seven concept as the picture).
+OG_IMAGE = "images/og.jpg"
+OG_ALT = "Scenario for Unreal Engine: a Mars outpost at dusk, made with Scenario in Unreal"
 SITE = ROOT / "docs/site"
 UPLUGIN = ROOT / "Plugins/Scenario/Scenario.uplugin"
 SUPPORTED = ("5.6", "5.7", "5.8")
@@ -320,6 +326,18 @@ def title_html(title: str) -> str:
     return f"{html.escape(head)}: <em>{html.escape(tail)}</em>" if sep else html.escape(title)
 
 
+def share_tags(title: str, description: str, page: str) -> str:
+    """Open Graph and X tags, as scenario-labs/components writes them. They stay before the inline
+    style, at the top of <head>: Slack reads only a page's first 32 KB."""
+    url = SITE_URL if page == "index.html" else SITE_URL + page
+    tags = [("property", "og:type", "website"), ("property", "og:site_name", "Scenario"),
+            ("property", "og:title", title), ("property", "og:description", description),
+            ("property", "og:url", url), ("property", "og:image", SITE_URL + OG_IMAGE),
+            ("property", "og:image:alt", OG_ALT), ("property", "og:image:width", "1200"),
+            ("property", "og:image:height", "630"), ("name", "twitter:card", "summary_large_image")]
+    return "".join(f'<meta {attr}="{key}" content="{html.escape(value)}">' for attr, key, value in tags)
+
+
 def forward_script(ids: list[str], page: str) -> str:
     """Sends a link to one of these sections, which live on another page now, on to that page."""
     return ('<script>addEventListener("DOMContentLoaded", function () {\n'
@@ -372,8 +390,10 @@ def build(output: pathlib.Path, docs: pathlib.Path, release: dict | None = None)
             intro, found, rest = content.partition("<h2")
             content = (found + rest).replace(INSTALL_MARKER, install_html(latest, releases))
             lead = intro.replace("<p>", '<p class="lead">', 1) + "\n" + panel_html(latest, releases) + forward_script(moved, "handbook.html")
+        page_title = title if "Scenario" in title else f"{title} · Scenario for Unreal Engine"
         slots = {
-            "page_title": html.escape(title if "Scenario" in title else f"{title} · Scenario for Unreal Engine"),
+            "page_title": html.escape(page_title),
+            "share": share_tags(page_title, description, page),
             "title": title_html(title),
             "description": html.escape(description),
             "version": html.escape(version),
