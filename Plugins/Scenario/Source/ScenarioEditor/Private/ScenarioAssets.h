@@ -186,6 +186,9 @@ namespace ScenarioPlacement
 	FRotator FacingCamera(const FVector& Location);
 
 	AActor* SpawnMesh(UObject* Mesh, const FScenarioPlaceOptions& Options, const FString& Label, FScenarioChangeReport& Report);
+	/** A model in parts, one mesh each, as one file of a result holds them: every part at the same point (they share
+	 *  one origin), attached to the first, which is returned. Spawned receives every part. */
+	AActor* SpawnMeshParts(const TArray<UObject*>& Parts, const FScenarioPlaceOptions& Options, const FString& Label, FScenarioChangeReport& Report, TArray<AActor*>& Spawned);
 	AActor* SpawnImagePlane(UMaterialInterface* Material, float Aspect, const FScenarioPlaceOptions& Options, const FString& Label, FScenarioChangeReport& Report);
 	AActor* SpawnPreviewSphere(UMaterialInterface* Material, const FScenarioPlaceOptions& Options, const FString& Label, FScenarioChangeReport& Report);
 	bool ApplyMaterial(AActor* Actor, int32 Slot, UMaterialInterface* Material, FScenarioChangeReport& Report);

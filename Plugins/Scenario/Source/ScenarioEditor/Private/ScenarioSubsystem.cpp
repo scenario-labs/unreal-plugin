@@ -931,10 +931,28 @@ FScenarioChangeReport UScenarioSubsystem::PlaceJob(const FString& LocalId, const
 		FScopedTransaction Transaction(FText::Format(LOCTEXT("PlaceTransaction", "Scenario: Place {0}"), FText::FromString(Label)));
 		if (Importer == TEXT("mesh"))
 		{
-			if (AActor* Actor = ScenarioPlacement::SpawnMesh(Set.Mesh, Place, Label, Report))
+			// One file can hold a model in parts; the job's other files are alternatives (other formats or versions).
+			TArray<UObject*> Parts;
+			for (const FScenarioJobFile& File : Row.Files)
 			{
-				Spawned.Add(Actor);
+				for (const FString& Path : File.ImportedObjects)
+				{
+					UObject* Object = LoadObject<UObject>(nullptr, *Path, nullptr, LOAD_NoWarn | LOAD_Quiet);
+					if (Object && (Object->IsA<UStaticMesh>() || Object->IsA<USkeletalMesh>()))
+					{
+						Parts.Add(Object);
+					}
+				}
+				if (Parts.Num() > 0)
+				{
+					break;
+				}
 			}
+			if (Parts.Num() == 0)
+			{
+				Parts.Add(Set.Mesh);
+			}
+			ScenarioPlacement::SpawnMeshParts(Parts, Place, Label, Report, Spawned);
 		}
 		else if (Importer == TEXT("material"))
 		{

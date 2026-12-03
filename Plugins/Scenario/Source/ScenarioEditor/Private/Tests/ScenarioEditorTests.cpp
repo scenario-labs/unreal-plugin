@@ -5,13 +5,16 @@
 #if WITH_DEV_AUTOMATION_TESTS
 
 #include "Editor.h"
+#include "Engine/CollisionProfile.h"
 #include "Engine/StaticMesh.h"
+#include "Engine/StaticMeshActor.h"
 #include "Engine/Texture2D.h"
 #include "Framework/Docking/TabManager.h"
 #include "GameFramework/Actor.h"
 #include "HAL/FileManager.h"
 #include "IImageWrapper.h"
 #include "IImageWrapperModule.h"
+#include "Materials/Material.h"
 #include "Materials/MaterialInstance.h"
 #include "Misc/FileHelper.h"
 #include "Misc/Paths.h"
@@ -336,6 +339,68 @@ bool FScenarioEditorPlaceUndoTest::RunTest(const FString& Parameters)
 	const TWeakObjectPtr<AActor> Weak(Actor);
 	GEditor->UndoTransaction();
 	TestTrue(TEXT("one undo removes it"), !Weak.IsValid() || Weak->IsPendingKillPending() || !IsValid(Weak.Get()));
+	return true;
+}
+
+/** A model in parts lands whole: every part at the same point, attached to the first. */
+IMPLEMENT_SIMPLE_AUTOMATION_TEST(FScenarioEditorPlacePartsTest, "Scenario.Editor.Placement.Parts", SCENARIO_TEST_FLAGS)
+bool FScenarioEditorPlacePartsTest::RunTest(const FString& Parameters)
+{
+	UStaticMesh* Cube = LoadObject<UStaticMesh>(nullptr, TEXT("/Engine/BasicShapes/Cube.Cube"));
+	UStaticMesh* Sphere = LoadObject<UStaticMesh>(nullptr, TEXT("/Engine/BasicShapes/Sphere.Sphere"));
+	if (!TestNotNull(TEXT("engine shapes"), Cube) || !TestNotNull(TEXT("engine sphere"), Sphere) || !TestNotNull(TEXT("editor"), GEditor) || !TestNotNull(TEXT("world"), ScenarioPlacement::EditorWorld()))
+	{
+		return false;
+	}
+	FScenarioPlaceOptions Options;
+	Options.Placement = EScenarioPlacement::AtLocation;
+	Options.Location = FVector(-321.0, 654.0, 0.0);
+	FScenarioChangeReport Report;
+	TArray<AActor*> Spawned;
+	AActor* Root = nullptr;
+	{
+		const FScopedTransaction Transaction(NSLOCTEXT("ScenarioTests", "PlaceParts", "Scenario test parts"));
+		Root = ScenarioPlacement::SpawnMeshParts({ Cube, Sphere }, Options, TEXT("ScenarioTestParts"), Report, Spawned);
+	}
+	if (!TestNotNull(TEXT("root spawned"), Root) || !TestEqual(TEXT("both parts spawned"), Spawned.Num(), 2))
+	{
+		return false;
+	}
+	TestEqual(TEXT("the first part is the root"), Spawned[0], Root);
+	TestEqual(TEXT("the second part hangs on the root"), Spawned[1]->GetAttachParentActor(), Root);
+	TestTrue(TEXT("same origin"), Spawned[1]->GetActorLocation().Equals(Root->GetActorLocation(), 0.01));
+	TestEqual(TEXT("both reported"), Report.SpawnedActors.Num(), 2);
+	TestTrue(TEXT("a check names the parts"), Report.Checks.ContainsByPredicate([](const FString& Line) { return Line.StartsWith(TEXT("Parts: 2")); }));
+	const TWeakObjectPtr<AActor> Weak(Spawned[1]);
+	GEditor->UndoTransaction();
+	TestTrue(TEXT("one undo removes them"), !Weak.IsValid() || Weak->IsPendingKillPending() || !IsValid(Weak.Get()));
+	return true;
+}
+
+/** The sky sphere has no collision by profile, which saving the actor keeps: traces and the player pass through it. */
+IMPLEMENT_SIMPLE_AUTOMATION_TEST(FScenarioEditorSkyCollisionTest, "Scenario.Editor.Placement.SkyCollision", SCENARIO_TEST_FLAGS)
+bool FScenarioEditorSkyCollisionTest::RunTest(const FString& Parameters)
+{
+	UMaterialInterface* Material = UMaterial::GetDefaultMaterial(MD_Surface);
+	if (!TestNotNull(TEXT("editor"), GEditor) || !TestNotNull(TEXT("world"), ScenarioPlacement::EditorWorld()))
+	{
+		return false;
+	}
+	FScenarioChangeReport Report;
+	AActor* Sky = nullptr;
+	{
+		const FScopedTransaction Transaction(NSLOCTEXT("ScenarioTests", "PlaceSky", "Scenario test sky"));
+		Sky = ScenarioPlacement::SpawnSkySphere(Material, TEXT("ScenarioTestSky"), Report);
+	}
+	const AStaticMeshActor* MeshActor = Cast<AStaticMeshActor>(Sky);
+	if (!TestNotNull(TEXT("sky spawned"), MeshActor))
+	{
+		return false;
+	}
+	const UStaticMeshComponent* Component = MeshActor->GetStaticMeshComponent();
+	TestEqual(TEXT("NoCollision profile"), Component->GetCollisionProfileName(), UCollisionProfile::NoCollision_ProfileName);
+	TestEqual(TEXT("no collision"), Component->GetCollisionEnabled(), ECollisionEnabled::NoCollision);
+	GEditor->UndoTransaction();
 	return true;
 }
 
