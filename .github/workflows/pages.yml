@@ -70,6 +70,7 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           ref: main
+          lfs: true
           persist-credentials: false
       # GitHub's answer for the latest published release; drafts and
       # prereleases never appear there. Before the first release it answers
@@ -86,6 +87,15 @@ jobs:
       - uses: astral-sh/setup-uv@1db35dd8eee11c5894872e0b383ae6c406cf738d # v10.4.0
       - name: Build the site
         run: uv run --no-project --with markdown==3.10.3 python tools/build_site.py --output "$RUNNER_TEMP/site" --release "$RUNNER_TEMP/release.json"
+      # The site's media are Git LFS files: a pointer left in media/ would be
+      # published in place of a film or a picture.
+      - name: Check that the media are real files
+        run: |
+          set -euo pipefail
+          if grep -rlIx 'version https://git-lfs.github.com/spec/v1' "$RUNNER_TEMP/site/media"; then
+            echo "::error::Git LFS pointers in media/: the media were not fetched."
+            exit 1
+          fi
       - uses: actions/upload-pages-artifact@fc324d3547104276b827a68afc52ff2a11cc49c9 # v5.0.0
         with:
           path: ${{ runner.temp }}/site

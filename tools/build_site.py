@@ -1,11 +1,12 @@
 #!/usr/bin/env python3
 # Copyright (c) 2026 Scenario Inc. Licensed under the MIT License.
-"""Build the docs site: the handbook and its companion pages, one HTML page each.
+"""Build the docs site: the showcase, the handbook and its companion pages, one HTML page each.
 
 Usage: uv run --no-project --with markdown==3.10.3 python tools/build_site.py --output DIR [--docs DIR] [--release FILE]
 
 Pages (Markdown in docs/, or in --docs for a trial build):
-  USER_GUIDE.md       -> index.html            (the handbook, with the install steps)
+  SHOWCASE.md         -> index.html            (one level built step by step, with the downloads and install steps)
+  USER_GUIDE.md       -> handbook.html
   QUICK_START.md      -> quick-start.html
   MCP_GUIDE.md        -> agents.html
   TROUBLESHOOTING.md  -> troubleshooting.html
@@ -13,10 +14,13 @@ Pages (Markdown in docs/, or in --docs for a trial build):
 Every page shares docs/site/template.html, with docs/site/site.css and the
 page script docs/site/handbook.js (the in-page finder) inlined. Links between these Markdown files
 become links between the pages; links to other repository files point at
-GitHub; images stay local (docs/images/ is copied to images/). The version and
-description come from Plugins/Scenario/Scenario.uplugin.
+GitHub; images stay local (docs/images/ is copied to images/, and the
+showcase's films, pictures and sounds in docs/media/, Git LFS files, to
+media/). The version and description come from Plugins/Scenario/Scenario.uplugin.
+Links to a handbook section on the home page (unreal.scenario.com/#sign-in,
+from before the showcase) go on to handbook.html.
 
-The download panel at the top of the handbook has one button per zip of the
+The download panel at the top of the home page has one button per zip of the
 latest release, each linking download/latest/UE<x.y>-<Win64|Mac>. With
 --release (GitHub's answer for the latest release, as
 `gh api repos/OWNER/REPO/releases/latest` prints it), download/latest.json
@@ -44,7 +48,8 @@ SUPPORTED = ("5.6", "5.7", "5.8")
 PLATFORMS = {"Win64": "Windows", "Mac": "macOS"}
 # (Markdown file, page, label in the site navigation)
 PAGES = [
-    ("USER_GUIDE.md", "index.html", "User guide"),
+    ("SHOWCASE.md", "index.html", "Overview"),
+    ("USER_GUIDE.md", "handbook.html", "Handbook"),
     ("QUICK_START.md", "quick-start.html", "Quick start"),
     ("MCP_GUIDE.md", "agents.html", "Scenario MCP"),
     ("TROUBLESHOOTING.md", "troubleshooting.html", "Troubleshooting"),
@@ -129,7 +134,7 @@ def rewrite_links(text: str, docs: pathlib.Path) -> str:
             return f"{bang}]({pages[name]}{suffix})"
         if not path:
             return match.group(0)
-        if path.startswith("images/"):
+        if path.startswith(("images/", "media/")):
             return f"{bang}]({path}{suffix})"
         resolved = (docs / path).resolve()
         try:
@@ -311,6 +316,14 @@ def title_html(title: str) -> str:
     return f"{html.escape(head)}: <em>{html.escape(tail)}</em>" if sep else html.escape(title)
 
 
+def forward_script(ids: list[str], page: str) -> str:
+    """Sends a link to one of these sections, which live on another page now, on to that page."""
+    return ('<script>addEventListener("DOMContentLoaded", function () {\n'
+            f'  var moved = {json.dumps(sorted(ids))}, id = decodeURIComponent(location.hash.slice(1));\n'
+            f'  if (id && !document.getElementById(id) && moved.indexOf(id) >= 0) location.replace("{page}#" + encodeURIComponent(id));\n'
+            '});</script>\n')
+
+
 def build(output: pathlib.Path, docs: pathlib.Path, release: dict | None = None) -> None:
     if output.exists() and any(output.iterdir()):
         raise SystemExit(f"{output} is not empty")
@@ -321,6 +334,8 @@ def build(output: pathlib.Path, docs: pathlib.Path, release: dict | None = None)
     shutil.copytree(ROOT / "docs/images", output / "images")
     if (docs / "images").is_dir() and docs.resolve() != (ROOT / "docs").resolve():
         shutil.copytree(docs / "images", output / "images", dirs_exist_ok=True)
+    if (ROOT / "docs/media").is_dir():
+        shutil.copytree(ROOT / "docs/media", output / "media")
 
     info = plugin()
     version = str(info["VersionName"])
@@ -328,12 +343,15 @@ def build(output: pathlib.Path, docs: pathlib.Path, release: dict | None = None)
     template = (SITE / "template.html").read_text(encoding="utf-8")
     style, script = inline("site.css", "style"), inline("handbook.js", "script")
     releases = f"{REPO}/releases"
-    hero = (output / "images/studio.png").is_file()
     latest = latest_downloads(release or {})
     write_download(output, latest)
+    rendered_pages = {source: render(docs / source, docs) for source, _, _ in PAGES}
+    handbook = rendered_pages["USER_GUIDE.md"][1]
+    home = rendered_pages["SHOWCASE.md"][1]
+    moved = sorted(set(re.findall(r'id="([^"]+)"', handbook)) - set(re.findall(r'id="([^"]+)"', home)) - {"install", "downloads", "installer"})
 
     for source, page, label in PAGES:
-        title, content, contents = render(docs / source, docs)
+        title, content, contents = rendered_pages[source]
         index = page == "index.html"
         current = ' aria-current="page"'
         nav = "\n".join(
@@ -341,18 +359,15 @@ def build(output: pathlib.Path, docs: pathlib.Path, release: dict | None = None)
             for _, p, name in PAGES
         )
         toc = list(contents)
-        if index:
-            toc.insert(0, ("install", "Install", []))
         lead = ""
         if index:
-            # The handbook's own introduction, up to its first section, opens the page, then the downloads.
+            # The page's own introduction, up to its first section, opens it, then the downloads; the
+            # install steps come before the last section.
             intro, found, rest = content.partition("<h2")
-            content = found + rest
-            lead = intro.replace("<p>", '<p class="lead">', 1) + "\n" + panel_html(latest, releases)
-            if hero:
-                lead += ('<img class="hero" src="images/studio.png" alt="The Scenario Studio tab in the '
-                         'Unreal Editor" width="1600" height="1000">\n')
-            lead += install_html(latest, releases)
+            last = rest.rfind("<h2")
+            content = found + rest[:last] + install_html(latest, releases) + "<h2" + rest[last + 3:] if last >= 0 else found + rest + install_html(latest, releases)
+            lead = intro.replace("<p>", '<p class="lead">', 1) + "\n" + panel_html(latest, releases) + forward_script(moved, "handbook.html")
+            toc.insert(len(toc) - 1 if toc else 0, ("install", "Install", []))
         slots = {
             "page_title": html.escape(title if "Scenario" in title else f"{title} · Scenario for Unreal Engine"),
             "title": title_html(title),

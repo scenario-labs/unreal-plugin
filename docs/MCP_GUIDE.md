@@ -4,7 +4,7 @@ The plugin runs a local Scenario MCP server inside the Unreal Editor. An agent c
 
 ## 1. Connect an agent
 
-<p><img src="images/studio-agent.png" alt="The Agent page with the Scenario MCP server on and Claude Code set up" width="420"></p>
+<p><img src="media/outpost/panel-agent.webp" alt="The Agent page with the Scenario MCP server on, a Set up button per agent, permissions and activity" width="340"></p>
 
 1. Open the **Agent** page in the Scenario Studio (toolbar menu: **More > Agent**, or the agent dot in the Studio header).
 2. Check that the page says **Scenario MCP on** with its address (`http://127.0.0.1:9877/mcp` unless that port was taken). If the server is off, turn on its switch.

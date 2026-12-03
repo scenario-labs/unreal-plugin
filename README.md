@@ -12,9 +12,11 @@
   <a href="https://scorecard.dev/viewer/?uri=github.com/scenario-labs/unreal-plugin"><img alt="OpenSSF Scorecard" src="https://img.shields.io/ossf-scorecard/github.com/scenario-labs/unreal-plugin?label=openssf+scorecard&style=flat"></a>
 </p>
 
-![A shrine level built in Unreal Engine 5.8 by an agent: Scenario 3D models, materials, sky and lighting](docs/images/hero-shrine.jpg)
+[![Outpost Seven in Unreal Engine 5.8: a communications mast, solar arrays, a rover and a habitat module from Scenario, under a Scenario sky](docs/images/hero-outpost.jpg)](https://unreal.scenario.com)
 
 Every Scenario model inside the Unreal Editor: images, video, 3D, PBR materials, audio and skies. Each request is priced before you send it, and each result lands as a native Unreal asset, placed in your level in one undo step. For games, virtual production, film, architecture and previs.
+
+[unreal.scenario.com](https://unreal.scenario.com) builds the level above step by step, from the Third Person template's grey blocks to a game and a film, with every prompt and price.
 
 People use the Studio tab and a quick composer in the viewport. Agents (Claude Code, Codex, Cursor, Claude Desktop) use the same features through the plugin's local Scenario MCP server.
 
