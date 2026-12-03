@@ -300,6 +300,7 @@ def dress_template(name, template="platforming", floor_material=None, block_mate
     common.save_level()
     # Until the copy is opened again from disk, Play leaves out every actor it took from the template:
     # no floor, no walls.
-    common.levels().load_level(path)
+    if not common.levels().load_level(path):
+        raise common.KitError(f"The game level is saved at {path}, but Unreal could not open it again: open it before playing it.")
     report["next"] = "play_level to try it, or make_game to add pickups and a goal on top."
     return report
