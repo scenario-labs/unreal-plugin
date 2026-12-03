@@ -148,8 +148,8 @@ main { min-width: 0; }
   .panel dl { grid-template-columns: 1fr; gap: .4rem; }
   .panel dd + dt { margin-top: .5rem; }
   .handbook h1 em { white-space: normal; }
-  .handbook .pair, .handbook .grid-2 { grid-template-columns: minmax(0, 1fr); }
   .handbook .grid, .handbook .grid-3 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .handbook .pair, .handbook .grid-2 { grid-template-columns: minmax(0, 1fr); }
 }
 @media (max-width: 480px) {
   .home img { width: 92px; }
