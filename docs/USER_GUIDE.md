@@ -4,7 +4,7 @@ Version 0.3.0 <!-- x-release-please-version -->
 
 Scenario for Unreal Engine brings every Scenario model into the Unreal Editor: images, video, 3D, materials, audio and skies. Each request is priced before you send it, and each result lands as a native Unreal asset, placed in your level in one undo step. Agents such as Claude Code, Codex or Cursor drive the same features through the plugin's local Scenario MCP server.
 
-New here? [Download and install](SHOWCASE.md#downloads) the plugin, then the [quick start](QUICK_START.md) takes two minutes. [From a blockout to an outpost](SHOWCASE.md) shows every lane on one level.
+New here? [Download and install](https://unreal.scenario.com/#install) the plugin, then the [quick start](QUICK_START.md) takes two minutes. [From a blockout to an outpost](SHOWCASE.md) shows every lane on one level.
 
 ## 1. Sign in
 

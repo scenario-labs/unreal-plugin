@@ -64,7 +64,7 @@ The [Scenario MCP guide](docs/MCP_GUIDE.md) lists every tool and the permissions
 
 ## Install
 
-**Windows with Unreal 5.6, 5.7 or 5.8, and macOS with Unreal 5.8:** download the zip for your system and Unreal version from [unreal.scenario.com](https://unreal.scenario.com/#downloads) or the [latest release](https://github.com/scenario-labs/unreal-plugin/releases/latest), such as `Scenario-<version>-UE5.8-Win64.zip`. Unzip it into your project so the folder reads `<Project>/Plugins/Scenario/Scenario.uplugin` (create the `Plugins` folder if the project has none), open the project, and click the **Scenario** button in the level editor toolbar. Release zips are not signed yet: on macOS, run `xattr -dr com.apple.quarantine "<Project>/Plugins/Scenario"` once if the editor cannot load the plugin.
+**Windows with Unreal 5.6, 5.7 or 5.8, and macOS with Unreal 5.8:** download the zip for your system and Unreal version from [unreal.scenario.com](https://unreal.scenario.com/#install) or the [latest release](https://github.com/scenario-labs/unreal-plugin/releases/latest), such as `Scenario-<version>-UE5.8-Win64.zip`. Unzip it into your project so the folder reads `<Project>/Plugins/Scenario/Scenario.uplugin` (create the `Plugins` folder if the project has none), open the project, and click the **Scenario** button in the level editor toolbar. Release zips are not signed yet: on macOS, run `xattr -dr com.apple.quarantine "<Project>/Plugins/Scenario"` once if the editor cannot load the plugin.
 
 **macOS with Unreal 5.6 and 5.7, or from source:** the installer compiles the plugin for your Unreal version and installs it into your project.
 
