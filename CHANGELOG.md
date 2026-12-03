@@ -1,5 +1,21 @@
 # Changelog
 
+## [0.3.2](https://github.com/scenario-labs/unreal-plugin/compare/unreal-plugin-v0.3.1...unreal-plugin-v0.3.2) (2026-12-03)
+
+
+### Documentation
+
+* **docs:** add link previews with a card from the components tooling ([#48](https://github.com/scenario-labs/unreal-plugin/issues/48)) ([b529d2a](https://github.com/scenario-labs/unreal-plugin/commit/b529d2a9b788f91ab8a4c131826079955d3da274))
+* **docs:** open the site like the other plugin guides, then the example ([#45](https://github.com/scenario-labs/unreal-plugin/issues/45)) ([78c345a](https://github.com/scenario-labs/unreal-plugin/commit/78c345af3818b031e1b02a637294d9cd624325ac))
+* **docs:** open the site on the looping outpost clip ([#47](https://github.com/scenario-labs/unreal-plugin/issues/47)) ([46b89f5](https://github.com/scenario-labs/unreal-plugin/commit/46b89f5c1b4b3278d1b4d8b4c53b4e94b1356bf6))
+
+
+### Continuous Integration
+
+* **deps:** Bump github/codeql-action/upload-sarif ([f479a29](https://github.com/scenario-labs/unreal-plugin/commit/f479a29ccc092ec2c741da30299e9ff7ad0068c0))
+* **deps:** Bump github/codeql-action/upload-sarif from 4.39.4 to 4.39.5 in the actions group across 1 directory ([#38](https://github.com/scenario-labs/unreal-plugin/issues/38)) ([f479a29](https://github.com/scenario-labs/unreal-plugin/commit/f479a29ccc092ec2c741da30299e9ff7ad0068c0))
+* **release:** read the release PR's branch only when one was opened ([#44](https://github.com/scenario-labs/unreal-plugin/issues/44)) ([d078474](https://github.com/scenario-labs/unreal-plugin/commit/d078474619d5b608c85b76bec455f274f985ce38))
+
 ## [0.3.1](https://github.com/scenario-labs/unreal-plugin/compare/unreal-plugin-v0.3.0...unreal-plugin-v0.3.1) (2026-12-03)
 
 
