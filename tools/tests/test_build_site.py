@@ -151,10 +151,13 @@ class BuildTest(unittest.TestCase):
             index = (out / "index.html").read_text(encoding="utf-8")
             self.assertIn('<p class="eyebrow" id="download">Download 9.8.7</p>', index)
             self.assertIn('href="download/latest/UE5.8-Win64" aria-label="Download for Windows, Unreal 5.8">Unreal 5.8</a>', index)
-            # The showcase's introduction, then the downloads, the steps, and the install steps before the last section.
-            order = [index.index(text) for text in ('<p class="lead">Scenario for Unreal Engine brings', 'id="downloads"',
-                                                    '<h2 id="1-a-concept-from-the-blockout">', '<h2 id="install">Install</h2>',
-                                                    '<h2 id="read-on">')]
+            # The page's introduction and the downloads, how it works, the example's steps, then the
+            # reference with the install steps under its Install heading.
+            order = [index.index(text) for text in ('<p class="lead">Scenario for Unreal Engine adds', 'id="downloads"',
+                                                    '<h2 id="how-it-works">', '<h2 id="1-restyle-the-viewport">',
+                                                    '<h2 id="install">Install</h2>', '<li>Close Unreal Engine.</li>',
+                                                    '<h2 id="the-handbook">')]
+            self.assertNotIn(build_site.INSTALL_MARKER, index)
             self.assertEqual(order, sorted(order))
             self.assertEqual(json.loads((out / "download/latest.json").read_text())["version"], "9.8.7")
 
