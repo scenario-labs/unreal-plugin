@@ -14,13 +14,11 @@ Open the Studio with the **Scenario** button in the level editor toolbar (Alt+Sh
 |---|---|
 | **Sign in with Scenario** | The usual way. Your browser opens on scenario.com; nothing is typed into Unreal. **Copy link** helps when your default browser uses another profile. |
 | **Sign in with a code** | When the browser cannot reach this editor (remote desktop, locked-down machines). Enter the code shown in Unreal on the page that opens. |
-| **Use an API key instead** | Build machines and shared accounts. **Check and save** tests the key with a free call. An API key belongs to one Scenario project. |
+| **Use an API key instead** | Shared accounts. **Check and save** tests the key with a free call. An API key belongs to one Scenario project. |
 
-Credentials are kept in the macOS Keychain or the Windows Credential Manager. On Linux, version 0.2 keeps them in a file in your user config folder that only you can read. They are never written to project files. **Settings** shows where they are stored and has **Sign out**.
+You sign in once per computer: every Unreal project and every open editor uses the same sign-in. It is kept in the macOS Keychain or the Windows Credential Manager, never in project files. **Settings** shows the account and has **Sign out**.
 
-On build machines, `SCENARIO_API_KEY` and `SCENARIO_API_SECRET` in the editor's environment take precedence over the saved sign-in, and the editor works in the key's project.
-
-After signing in, choose the **Team** and **Project** to generate in, then **Use this project**. Unreal remembers the choice per project. **Settings** and the footer of **Jobs** show the Creative Units the project used this month, across all members and tools.
+After signing in, choose the **Team** and **Project** to generate in, then **Use this project**. Unreal remembers the choice per Unreal project. **Settings** and the footer of **Jobs** show the Creative Units the project used this month, across all members and tools.
 
 ## 2. The Studio
 
@@ -91,7 +89,7 @@ Notes:
 - Some material models return a map named smoothness. PATINA's holds roughness values, so the import uses it as roughness. For a model whose map is real smoothness, turn **Invert smoothness** on in Project Settings: the import then keeps the smoothness texture and adds an inverted copy (roughness = 1 - smoothness, name ending in `_R`) that the material instance uses.
 - The PBR parent material matches the project's renderer: `M_Scenario_PBR` (legacy graph) when Substrate is off, `M_Scenario_PBR_Substrate` (a Substrate slab) when it is on. The import notice and the result's checks name the one used.
 - Meshes are imported with the plugin's own settings, whatever the last import dialog said: 1 unit = 1 cm, simple collision, Nanite per Project Settings, no generated lightmap UVs (Lumen does not use them), materials and textures imported. A mesh with a translucent material slot is left without Nanite. The result's checks give one line per rule.
-- When an optional engine plugin is missing, the asset is still imported but not placed. In version 0.2 the message naming the plugin to enable in **Edit > Plugins** reaches agents and scripts only, in the result's warnings.
+- Videos need Unreal's Media Plate plugin and `.hdr` skies its HDRI Backdrop plugin to be placed. Without it the asset is imported but not placed: enable the plugin in **Edit > Plugins**, restart, then use **Place again** in the job's **...** menu.
 
 ### Next steps on a result
 
@@ -141,7 +139,7 @@ Results made elsewhere, or lost locally, come back through **Library > On Scenar
 
 ### Import checks
 
-After a 3D import, the plugin checks the mesh: size in centimeters, triangle count, bones and morph targets, material slots. In version 0.1 the checks reach agents only: the `apply_result_application` result carries them, and `asset_detail` returns them for any mesh. A line starting with `Check:` needs a look, for example a mesh far larger than expected.
+After a 3D import, the plugin checks the mesh: size in centimeters, triangle count, bones and morph targets, material slots. Agents receive these checks with the result, so they can fix a mesh far larger than expected before placing more.
 
 ## 8. Context menus
 
@@ -186,40 +184,9 @@ With **Change this project** on (Agent page, **Permissions**), an agent can lay 
 
 The kit saves the levels it creates and never saves your other levels. Films need the Sequencer Scripting and Movie Render Queue plugins.
 
-Setup, tools and examples: [Scenario MCP guide](MCP_GUIDE.md).
+Setup, tools and examples: [Scenario MCP guide](MCP_GUIDE.md). Python, Blueprints and the command line use the same features: see [Scripts and the command line](MCP_GUIDE.md#9-scripts-and-the-command-line).
 
-## 12. Scripting and automation
-
-The features agents use are also available to Python, Blueprints and the command line. Paid calls follow the same rules: a price quote first, then the call with that exact quote.
-
-**Python** (needs the Python Editor Script Plugin):
-
-```python
-import json, unreal
-
-lib = unreal.ScenarioScriptLibrary
-call = lib.start_action("list_models", json.dumps({"lane": "image"}), "my_script")
-# Poll from a tick or a later call; actions run on the editor's game thread.
-result = lib.get_call(call)
-if result.done:
-    print(result.ok, result.result_json)
-```
-
-`list_actions()` lists every action and `describe_action(name)` returns its input schema. Action names and arguments are the Scenario MCP tools in the [Scenario MCP guide](MCP_GUIDE.md#4-tools). Scripts may import, place and save, but they cannot call `execute_python`.
-
-**Blueprints**: the **Run Scenario Action** async node takes an action name and its arguments as JSON, and fires when the action finishes.
-
-**Command line** (build machines, batch jobs):
-
-```sh
-UnrealEditor-Cmd MyProject.uproject -run=ScenarioEditor.Scenario -Generate \
-  -Model=<model id> -Params='{"prompt":"mossy stone well"}' -MaxCU=20 \
-  -Destination=/Game/Scenario/Batch -Import -Save
-```
-
-`-MaxCU` is required: the run stops before sending if the quoted price is higher. `-Params=@file.json` reads the settings from a file. `-run=ScenarioEditor.Scenario -Action=<name> -Args=<json>` runs any single action. Each step prints one JSON line. Sign in once in the editor (or with an API key) before using it. On macOS, the first run asks once to let `UnrealEditor-Cmd` read that sign-in from the keychain. Build machines pass `-unattended`, which never shows that dialog, and set `SCENARIO_API_KEY` and `SCENARIO_API_SECRET`.
-
-## 13. Settings
+## 12. Settings
 
 <p><img src="images/studio-settings.png" alt="The Settings page: output folder, import, spending and privacy options" width="420"></p>
 
@@ -252,17 +219,15 @@ The Studio's **Settings** page edits the most used ones under **Output**, **Impo
 | Allow agent changes | Off | Agents may import, place and save; off, their changes become proposals |
 | Allow agent Python | Off | Agents may run Unreal Python (needs the setting above) |
 | Approve agent spend | Off | Each paid agent call waits for your approval in the editor |
-| Telemetry | Off | Anonymous usage statistics; version 0.1 sends nothing |
+| Telemetry | Off | Anonymous usage statistics; nothing is sent yet, even when on |
 
-Set `SCENARIO_NO_SPEND=1` in the editor's environment to check prices without ever sending a paid request: the line under **Generate** reads "SCENARIO_NO_SPEND is set: prices only, nothing is sent."
-
-## 14. Privacy
+## 13. Privacy
 
 Prompts and the files you choose as inputs go to Scenario. Only the three gameplay actors ship in a packaged game, and they send nothing. Details: [Privacy](PRIVACY.md).
 
-## 15. Limits
+## 14. Limits
 
-- Release zips are tested on Windows with Unreal 5.6, 5.7 and 5.8, and on macOS with Unreal 5.8. On macOS with Unreal 5.6 and 5.7, the installer compiles the plugin on your computer; those builds are not tested yet. Linux is not tested.
+- Downloads exist for Windows with Unreal 5.6, 5.7 and 5.8, and for macOS with Unreal 5.8. On macOS with Unreal 5.6 or 5.7, the installer builds the plugin on your Mac; that combination is not tested yet. There is no Linux version.
 - The Restyle lane captures the active level viewport only. Films made by the kit use cameras and Movie Render Queue.
 - Audio from the Studio is placed as an Ambient Sound; the kit's films put it in a Level Sequence.
 - Kit worlds are flat ground with props; there is no landscape sculpting.

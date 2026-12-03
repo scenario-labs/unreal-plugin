@@ -5,9 +5,10 @@ From install to a first generated asset in your level in about two minutes. You 
 ## 1. Install
 
 1. Close the editor.
-2. Unzip the plugin into your project so the folder reads `<Project>/Plugins/Scenario/Scenario.uplugin`. Release zips are built for Windows with Unreal 5.6, 5.7 and 5.8, and for macOS with Unreal 5.8; on macOS with Unreal 5.6 or 5.7, double-click the installer in the source zip instead (see [Install](../README.md#install)).
-3. Open the project.
-4. On macOS, if the editor reports that the plugin's libraries cannot be opened, the zip was quarantined by Gatekeeper. Release zips are not signed yet. Run this once, then reopen the project:
+2. [Download](USER_GUIDE.md#downloads) the zip for your system and Unreal version: Windows with Unreal 5.6, 5.7 or 5.8, or macOS with Unreal 5.8. For macOS with Unreal 5.6 or 5.7, see [Install](USER_GUIDE.md#install).
+3. Unzip it into your project so the folder reads `<Project>/Plugins/Scenario/Scenario.uplugin`.
+4. Open the project.
+5. On macOS, if the editor says the plugin's libraries cannot be opened, macOS blocked the downloaded files: the zips are not signed yet. Run this once in Terminal, with your project's folder, then reopen the project:
 
    ```sh
    xattr -dr com.apple.quarantine "<Project>/Plugins/Scenario"
@@ -20,7 +21,7 @@ A notification says **Scenario is installed**. Click **Open Scenario**, or the *
 1. Click **Sign in with Scenario**. Your browser opens on scenario.com; approve the request there, then come back to Unreal.
 2. If your account has several projects, pick the **Team** and **Project** to generate in, then **Use this project**. Unreal remembers it for this project.
 
-Build machines and shared accounts can use **Use an API key instead**. The key is checked with a free call and stored in the system keychain, never in project files.
+Shared accounts can use **Use an API key instead**. The key is checked with a free call and stored in the system keychain, never in project files.
 
 ## 3. Generate
 

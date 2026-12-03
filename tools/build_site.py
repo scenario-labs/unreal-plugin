@@ -16,13 +16,13 @@ become links between the pages; links to other repository files point at
 GitHub; images stay local (docs/images/ is copied to images/). The version and
 description come from Plugins/Scenario/Scenario.uplugin.
 
-The Download button links download/latest, and the install section lists every
-zip of the latest release. With --release (GitHub's answer for the latest
-release, as `gh api repos/OWNER/REPO/releases/latest` prints it),
-download/latest.json names that release's zips, which the Vercel middleware of
-unreal.scenario.com (tools/site_proxy/) redirects to and counts:
-download/latest picks the zip for the visitor's system, and
-download/latest/UE<x.y>-<Win64|Mac> one zip. Where the middleware does not run
+The download panel at the top of the handbook has one button per zip of the
+latest release, each linking download/latest/UE<x.y>-<Win64|Mac>. With
+--release (GitHub's answer for the latest release, as
+`gh api repos/OWNER/REPO/releases/latest` prints it), download/latest.json
+names that release's zips, which the Vercel middleware of unreal.scenario.com
+(tools/site_proxy/) redirects to and counts: download/latest/UE<x.y>-<Win64|Mac>
+one zip, and download/latest the zip for the visitor's system. Where the middleware does not run
 (the GitHub Pages address), download/latest/index.html lists the zips and each
 download/latest/UE<x.y>-<Win64|Mac>/index.html redirects to its zip. Without a
 release that has a zip, download/latest sends people to the releases page.
@@ -40,7 +40,6 @@ REPO = "https://github.com/scenario-labs/unreal-plugin"
 SITE = ROOT / "docs/site"
 UPLUGIN = ROOT / "Plugins/Scenario/Scenario.uplugin"
 SUPPORTED = ("5.6", "5.7", "5.8")
-ENGINES = f"{', '.join(SUPPORTED[:-1])} and {SUPPORTED[-1]}"
 # The systems release zips are built for, as their names spell them, and as people call them.
 PLATFORMS = {"Win64": "Windows", "Mac": "macOS"}
 # (Markdown file, page, label in the site navigation)
@@ -89,26 +88,20 @@ LIST_PAGE = """<!doctype html>
 </html>
 """
 INSTALL = """<h2 id="install">Install</h2>
-{zips}<p id="installer"><strong>{installer}:</strong> the installer compiles the plugin for your Unreal version and installs it into your project.</p>
 <ol>
-  <li>Install what Unreal compiles with: on Windows, <a href="https://dev.epicgames.com/documentation/en-us/unreal-engine/setting-up-visual-studio-development-environment-for-cplusplus-projects-in-unreal-engine">Visual Studio</a> with the <strong>.NET desktop development</strong>, <strong>Desktop development with C++</strong> and <strong>Game development with C++</strong> workloads; on macOS, Xcode.</li>
-  <li>Download <strong>Source code (zip)</strong> from the <a href="{releases}/latest">latest release</a> and unzip it.</li>
-  <li>Double-click <code>Install-Windows.bat</code> (on macOS, <code>Install-macOS.command</code>) and choose your project's <code>.uproject</code> file. The installer compiles for the Unreal version the project uses, in a few minutes, installs the plugin in <code>&lt;Project&gt;/Plugins/Scenario</code>, and moves a previous copy to <code>&lt;Project&gt;/Saved/Scenario/</code>, next to the build log.</li>
-  <li>Open the project, click the <strong>Scenario</strong> button in the level editor toolbar and sign in. If you had turned Scenario off in this project, turn it on again in <strong>Edit &gt; Plugins</strong> and restart the editor.</li>
-</ol>
-<p class="note">The installers are not signed yet: Windows may ask you to confirm (<strong>More info</strong>, then <strong>Run anyway</strong>), and macOS may block the first run (allow it in <strong>System Settings &gt; Privacy &amp; Security</strong>, then double-click again).</p>
-"""
-INSTALL_ZIPS = """<p><strong>{systems}:</strong> the release zip for your system and Unreal version.</p>
-<ul class="downloads" id="downloads">
-{items}
-</ul>
-<ol>
-  <li>Unzip it into your project, so that <code>Scenario.uplugin</code> sits at <code>&lt;Project&gt;/Plugins/Scenario/Scenario.uplugin</code>. Create the <code>Plugins</code> folder if the project has none.</li>
-  <li>Open the project. In <strong>Edit &gt; Plugins</strong>, search for Scenario, check that it is enabled, and restart the editor if Unreal asks.</li>
+  <li>Close Unreal Engine.</li>
+  <li>{download}</li>
+  <li>Unzip it into your project, so that <code>Scenario.uplugin</code> sits at <code>&lt;Project&gt;/Plugins/Scenario/Scenario.uplugin</code>. Create the <code>Plugins</code> folder if the project has none. To update, replace the <code>Scenario</code> folder.</li>
+  <li>Open the project. If Unreal asks, enable Scenario in <strong>Edit &gt; Plugins</strong> and restart the editor.</li>
   <li>Click the <strong>Scenario</strong> button in the level editor toolbar and sign in.</li>
 </ol>
-<p class="note">Release zips from GitHub are not signed yet. If macOS refuses to load the plugin's libraries, run <code>xattr -dr com.apple.quarantine &lt;Project&gt;/Plugins/Scenario</code> and open the project again.</p>
+<p class="note">The zips are not signed yet. If macOS says the plugin's libraries cannot be opened, open Terminal, run <code>xattr -dr com.apple.quarantine &lt;Project&gt;/Plugins/Scenario</code> with your project's folder, and open the project again.</p>
+{other}"""
+# For a system and Unreal version without a zip: the installer, described in the README.
+INSTALLER = """<p id="installer"><strong>{systems}:</strong> no zip yet. The <a href="{repo}#install">installer</a> builds the plugin on your computer for your project; it needs {tools}.</p>
 """
+# The compiler each system's installer needs.
+TOOLCHAINS = {"Win64": "Visual Studio", "Mac": "Xcode"}
 
 
 def inline(name: str, element: str) -> str:
@@ -212,21 +205,54 @@ def download_items(latest: dict | None, link, installer: str) -> str:
         if zip_:
             items.append(f'  <li><a href="{html.escape(link(zip_))}">{html.escape(label)}</a> <code>{html.escape(zip_["name"])}</code></li>')
         else:
-            items.append(f'  <li>{html.escape(label)}: no zip, <a href="{installer}">use the installer</a></li>')
+            items.append(f'  <li>{html.escape(label)}: no zip yet, <a href="{installer}">see Install</a></li>')
     return "\n".join(items)
 
 
-def install_html(latest: dict | None, releases: str) -> str:
-    """The index page's install section: the release zips, then the installer for the rest."""
-    have = [(platform, engine) for platform, engine, zip_ in rows(latest) if zip_]
-    lack = [(platform, engine) for platform, engine, zip_ in rows(latest) if not zip_ and engine in SUPPORTED]
-    zips = ""
-    if latest:
+def lacking(latest: dict | None) -> list[tuple[str, str]]:
+    """(platform, engine) for each supported Unreal version and system the release has no zip for."""
+    return [(platform, engine) for platform, engine, zip_ in rows(latest) if not zip_ and engine in SUPPORTED]
+
+
+def panel_html(latest: dict | None, releases: str) -> str:
+    """The download panel: one button per zip of the latest release, by system, or the releases page without one."""
+    head = '<section class="panel" id="downloads" aria-labelledby="download">\n'
+    if not latest:
+        return (f'{head}  <p class="eyebrow" id="download">Download</p>\n'
+                f'  <p><a class="button" href="{html.escape(releases)}">Releases on GitHub</a></p>\n'
+                f'</section>\n')
+    lines = []
+    lack = lacking(latest)
+    for platform, label in PLATFORMS.items():
         # Relative links: counted by the middleware on unreal.scenario.com, static redirects on Pages.
-        items = download_items(latest, lambda z: f"download/latest/{key(z)}", "#installer")
-        zips = INSTALL_ZIPS.format(systems=html.escape(systems(have)), items=items)
-    installer = systems(lack) or "Other Unreal versions, or from source"
-    return INSTALL.format(zips=zips, installer=html.escape(installer), releases=html.escape(releases))
+        cells = [f'<a class="button" href="download/latest/{key(zip_)}" aria-label="Download for {label}, Unreal {engine}">Unreal {engine}</a>'
+                 for p, engine, zip_ in rows(latest) if p == platform and zip_]
+        missing = sorted((engine for p, engine in lack if p == platform), key=engine_order)
+        if missing:
+            cells.append(f'<a class="panel-more" href="#installer">Unreal {" and ".join(missing)}: no zip yet</a>')
+        lines.append(f'    <dt>{label}</dt><dd>{" ".join(cells)}</dd>')
+    body = "\n".join(lines)
+    return (f'{head}  <p class="eyebrow" id="download">Download {html.escape(latest["version"])}</p>\n'
+            f'  <dl>\n{body}\n  </dl>\n'
+            f'  <p class="panel-note">Pick your system and Unreal version; the zip downloads at once. '
+            f'Then <a href="#install">install it</a>. Earlier versions: <a href="{html.escape(releases)}">releases</a>.</p>\n'
+            f'</section>\n')
+
+
+def install_html(latest: dict | None, releases: str) -> str:
+    """The index page's install section: the steps for a zip, then the installer for what has none."""
+    if latest:
+        download = 'Download the zip for your system and Unreal version from <a href="#downloads">the list above</a>.'
+    else:
+        download = f'Download the zip for your system and Unreal version from the <a href="{html.escape(releases)}">releases</a>.'
+    lack = lacking(latest)
+    other = ""
+    if lack:
+        needed = [p for p in PLATFORMS if any(q == p for q, _ in lack)]
+        # One system is already named at the start of the sentence.
+        tools = TOOLCHAINS[needed[0]] if len(needed) == 1 else " and ".join(f"{TOOLCHAINS[p]} on {PLATFORMS[p]}" for p in needed)
+        other = INSTALLER.format(systems=html.escape(systems(lack)), repo=REPO, tools=tools)
+    return INSTALL.format(download=download, other=other)
 
 
 def write_download(output: pathlib.Path, latest: dict | None) -> None:
@@ -240,7 +266,7 @@ def write_download(output: pathlib.Path, latest: dict | None) -> None:
         page = REDIRECT_PAGE.format(url=html.escape(releases), label="Scenario for Unreal Engine releases")
         (folder / "latest" / "index.html").write_text(page, encoding="utf-8")
         return
-    items = download_items(latest, lambda z: z["url"], "../../#installer")
+    items = download_items(latest, lambda z: z["url"], "../../#install")
     page = LIST_PAGE.format(version=html.escape(latest["version"]), items=items, releases=html.escape(releases))
     (folder / "latest" / "index.html").write_text(page, encoding="utf-8")
     for zip_ in latest["assets"]:
@@ -305,10 +331,6 @@ def build(output: pathlib.Path, docs: pathlib.Path, release: dict | None = None)
     hero = (output / "images/studio.png").is_file()
     latest = latest_downloads(release or {})
     write_download(output, latest)
-    zips_row = ""
-    if latest:
-        have = systems([(z["platform"], z["engine"]) for z in latest["assets"]])
-        zips_row = f'    <dt>Zips</dt><dd><a href="#downloads">{html.escape(have)}</a></dd>\n'
 
     for source, page, label in PAGES:
         title, content, contents = render(docs / source, docs)
@@ -323,19 +345,10 @@ def build(output: pathlib.Path, docs: pathlib.Path, release: dict | None = None)
             toc.insert(0, ("install", "Install", []))
         lead = ""
         if index:
-            lead = (
-                f'<p class="lead">{html.escape(description)}</p>\n'
-                f'<section class="panel" aria-labelledby="download">\n'
-                f'  <p class="eyebrow" id="download">Latest release</p>\n'
-                f'  <a class="button" href="download/latest">Download {html.escape(latest["version"] if latest else version)}</a>\n'
-                f'  <dl>\n'
-                f'    <dt>Unreal Engine</dt><dd>{ENGINES}, editor plugin in C++</dd>\n'
-                f'{zips_row}'
-                f'    <dt>License</dt><dd>MIT</dd>\n'
-                f'    <dt>Source</dt><dd><a href="{REPO}">{REPO.removeprefix("https://")}</a></dd>\n'
-                f'  </dl>\n'
-                f'</section>\n'
-            )
+            # The handbook's own introduction, up to its first section, opens the page, then the downloads.
+            intro, found, rest = content.partition("<h2")
+            content = found + rest
+            lead = intro.replace("<p>", '<p class="lead">', 1) + "\n" + panel_html(latest, releases)
             if hero:
                 lead += ('<img class="hero" src="images/studio.png" alt="The Scenario Studio tab in the '
                          'Unreal Editor" width="1600" height="1000">\n')

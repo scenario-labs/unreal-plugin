@@ -62,9 +62,9 @@ The [Scenario MCP guide](docs/MCP_GUIDE.md) lists every tool and the permissions
 
 ## Install
 
-**Windows with Unreal 5.6, 5.7 or 5.8, and macOS with Unreal 5.8:** download the zip for your system and Unreal version from the [latest release](https://github.com/scenario-labs/unreal-plugin/releases/latest), such as `Scenario-<version>-UE5.8-Win64.zip`. Unzip it into your project so the folder reads `<Project>/Plugins/Scenario/Scenario.uplugin` (create the `Plugins` folder if the project has none), open the project, and click the **Scenario** button in the level editor toolbar. Release zips are not signed yet: on macOS, run `xattr -dr com.apple.quarantine "<Project>/Plugins/Scenario"` once if the editor cannot load the plugin.
+**Windows with Unreal 5.6, 5.7 or 5.8, and macOS with Unreal 5.8:** download the zip for your system and Unreal version from [unreal.scenario.com](https://unreal.scenario.com/#downloads) or the [latest release](https://github.com/scenario-labs/unreal-plugin/releases/latest), such as `Scenario-<version>-UE5.8-Win64.zip`. Unzip it into your project so the folder reads `<Project>/Plugins/Scenario/Scenario.uplugin` (create the `Plugins` folder if the project has none), open the project, and click the **Scenario** button in the level editor toolbar. Release zips are not signed yet: on macOS, run `xattr -dr com.apple.quarantine "<Project>/Plugins/Scenario"` once if the editor cannot load the plugin.
 
-**macOS with Unreal 5.6 and 5.7:** the installer compiles the plugin for your Unreal version and installs it into your project.
+**macOS with Unreal 5.6 and 5.7, or from source:** the installer compiles the plugin for your Unreal version and installs it into your project.
 
 1. Install what Unreal compiles with: on Windows, [Visual Studio](https://dev.epicgames.com/documentation/en-us/unreal-engine/setting-up-visual-studio-development-environment-for-cplusplus-projects-in-unreal-engine) with the **.NET desktop development**, **Desktop development with C++** and **Game development with C++** workloads; on macOS, Xcode.
 2. Download **Source code (zip)** from the [latest release](https://github.com/scenario-labs/unreal-plugin/releases/latest) and unzip it.
@@ -76,9 +76,11 @@ From source: run the same installer from a clone of this repository. Copying `Pl
 
 ## Documentation
 
+The handbook is online at [unreal.scenario.com](https://unreal.scenario.com).
+
 - [Quick start](docs/QUICK_START.md): a first asset in your level in two minutes.
-- [User guide](docs/USER_GUIDE.md): sign-in, lanes, jobs and recovery, imports, settings, scripting.
-- [Scenario MCP guide](docs/MCP_GUIDE.md): connect an agent, permissions, tools.
+- [User guide](docs/USER_GUIDE.md): sign-in, lanes, jobs and recovery, imports, settings.
+- [Scenario MCP guide](docs/MCP_GUIDE.md): connect an agent, permissions, tools, scripts and the command line.
 - [Troubleshooting](docs/TROUBLESHOOTING.md)
 - [Privacy](docs/PRIVACY.md): what is sent, stored and kept local.
 - [Architecture](docs/ARCHITECTURE.md): for contributors.

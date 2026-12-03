@@ -6,16 +6,20 @@ Start with **Settings > Diagnostics** in the Scenario Studio. **Copy diagnostics
 
 | Symptom | Cause and fix |
 |---|---|
-| macOS: "the plugin's libraries cannot be opened" or "is damaged" | The zip downloaded from GitHub is quarantined by Gatekeeper; version 0.2 zips are not signed. Close the editor, run `xattr -dr com.apple.quarantine "<Project>/Plugins/Scenario"`, reopen. |
-| "The following modules are missing or built with a different engine version" | A source copy, or a zip built for another engine version. Answer **Yes** to rebuild (needs a C++ toolchain: Xcode on macOS, Visual Studio on Windows), or install with `Install-Windows.bat` or `Install-macOS.command` from the source zip. |
-| "Plugin 'Scenario' failed to load because module 'ScenarioCore' could not be found" | The plugin's source was copied into a Blueprint-only project, which Unreal cannot compile. Remove `<Project>/Plugins/Scenario` and install with `Install-Windows.bat` or `Install-macOS.command` from the source zip. |
-| Windows: the installer says Visual Studio's C++ tools or the .NET Framework SDK are missing, or a build says "Could not find NetFxSDK install dir" | Install Visual Studio Community (free) with the **.NET desktop development**, **Desktop development with C++** and **Game development with C++** workloads ([what each Unreal version needs](https://dev.epicgames.com/documentation/en-us/unreal-engine/setting-up-visual-studio-development-environment-for-cplusplus-projects-in-unreal-engine)), then run the installer again. |
-| Windows: "Windows protected your PC" or a security warning when starting `Install-Windows.bat` | The installer is not signed yet. Click **More info**, then **Run anyway** (or **Run**). |
-| macOS: `Install-macOS.command` "Not Opened" or "cannot be opened" | Gatekeeper blocks scripts downloaded from the internet that are not signed. Open **System Settings > Privacy & Security**, click **Open Anyway** next to the installer's name, then double-click it again. |
-| The installer says the build failed | The log is in `<Project>/Saved/Scenario/Install-<time>.log`; the installer prints its first errors. On Windows the usual cause is a missing Visual Studio component or Windows SDK; on macOS, an Xcode that was never opened once to finish its setup. |
+| macOS: "the plugin's libraries cannot be opened" or "is damaged" | macOS blocked the downloaded files: the zips are not signed yet. Close the editor, run `xattr -dr com.apple.quarantine "<Project>/Plugins/Scenario"` in Terminal, reopen the project. |
+| "The following modules are missing or built with a different engine version" | The zip is for another Unreal version. **Help > About Unreal Editor** shows yours: download the zip for it and replace `<Project>/Plugins/Scenario`. |
+| "Plugin 'Scenario' failed to load because module 'ScenarioCore' could not be found" | The folder holds the plugin's source code, not a release zip. Replace `<Project>/Plugins/Scenario` with the zip for your Unreal version. |
 | No **Scenario** button in the toolbar | Check **Edit > Plugins > Scenario** is enabled, then restart. The Studio is also in **Window > Scenario Studio**. |
 | The plugin is enabled but nothing loads | The Output Log lists the failing module. The plugin needs the Interchange and glTF Exporter plugins, which ship with Unreal and are enabled with it. |
 | Unreal 5.8: Python Editor Script Plugin, Editor Scripting Utilities, File Sandbox and Toolset Registry are enabled after installing | On Unreal 5.8 the plugin requires Epic's Toolset Registry, so agents on Epic's Unreal MCP can use Scenario; the other three are the registry's own dependencies. Keep them enabled. |
+
+### The installer (macOS with Unreal 5.6 or 5.7)
+
+| Symptom | Cause and fix |
+|---|---|
+| `Install-macOS.command` "Not Opened" or "cannot be opened" | macOS blocks downloaded scripts that are not signed. Open **System Settings > Privacy & Security**, click **Open Anyway** next to the installer's name, then double-click it again. |
+| The installer says the build failed | The log is in `<Project>/Saved/Scenario/Install-<time>.log`; the installer prints its first errors. The usual cause is an Xcode that was never opened once to finish its setup. |
+| Windows: the installer needs Visual Studio | Only when building from source: every supported Unreal version has a Windows zip. The [installer instructions](../README.md#install) list what to install. |
 
 ## Sign-in
 
@@ -24,9 +28,8 @@ Start with **Settings > Diagnostics** in the Scenario Studio. **Copy diagnostics
 | The browser opens but Unreal keeps waiting | The browser could not reach the editor's local sign-in address, often a different browser profile or a remote session. Use **Copy link** in the right profile, or **Sign in with a code**. |
 | "Scenario did not accept this API key and secret." | Copy both values again from scenario.com (API keys page). An API key belongs to one project. |
 | "Your Scenario session ended. Sign in again." (HTTP 401) | The session expired or the key was revoked. Sign in again; jobs and imported assets stay. |
-| The Studio opens on another project than the one you chose | `SCENARIO_API_KEY` and `SCENARIO_API_SECRET` are set in the editor's environment: they take precedence over your sign-in and select the key's project. On macOS, an editor started from the Dock or Finder sees variables set with `launchctl setenv`; check with `launchctl getenv SCENARIO_API_KEY`, and clear them with `launchctl unsetenv` before restarting the editor. |
-| macOS: a dialog asks for the "login" keychain password when you run the commandlet | The keychain trusts the app that saved your sign-in, the editor; `UnrealEditor-Cmd` is another app. Click **Always Allow** once. With `-unattended` there is no dialog: the saved sign-in is skipped, so set `SCENARIO_API_KEY` and `SCENARIO_API_SECRET` for that run. |
-| Credentials stored in a file, not the keychain | On Linux, version 0.2 uses a file only you can read. On macOS and Windows, it means the system store refused the write: check the Output Log. |
+| The Studio opens on another project than the one you chose | An API key set for scripts takes precedence over your sign-in: see [Scripts and the command line](MCP_GUIDE.md#9-scripts-and-the-command-line). |
+| **Settings** says the sign-in is kept in a file, not the keychain | The system's credential store refused it. The Output Log says why. |
 
 ## Prices and generation
 
@@ -39,7 +42,7 @@ Start with **Settings > Diagnostics** in the Scenario Studio. **Copy diagnostics
 | "Scenario is limiting requests right now." (HTTP 429) | Too many requests at once. Wait a moment; price checks resume by themselves. A paid request refused this way did not run. |
 | "Could not reach Scenario." / **Offline** banner | No connection. Running jobs continue on Scenario and resume here when you are back. |
 | **Blocked by Scenario's content rules** | Moderation refused the prompt or a reference. Change it. |
-| "SCENARIO_NO_SPEND is set: prices only, nothing is sent." | `SCENARIO_NO_SPEND=1` is set for this editor. Prices are checked; nothing is sent. Remove the variable and restart. |
+| "SCENARIO_NO_SPEND is set: prices only, nothing is sent." | The editor was started in prices-only mode (see [Scripts and the command line](MCP_GUIDE.md#9-scripts-and-the-command-line)). Start it normally to generate. |
 | "Automatic price checks are off for this session because a price check returned a job." | A safety stop: a free price check should never start a job. Check the price by hand; report it if it happens again. |
 | "An identical request may still be running." under **Generate** | The same request is not confirmed yet. Click **Check in Jobs**, then **Check** on that job, or **Mark as not sent** in its **...** menu if it is not on Scenario. |
 
@@ -60,10 +63,10 @@ A job shows **Not confirmed** when the connection dropped while the request was 
 | "Scenario no longer has this job." / "...this file." | The job or asset was deleted on Scenario, or is too old. Nothing to recover. |
 | "Could not write the download to disk." | Check free space and write permissions on `<Project>/Saved/Scenario/`. |
 | **Import failed** | The notification and the job's **Details** show the importer's message; the Output Log (filter `LogInterchange`) has more. The downloaded file stays in `Saved/Scenario/Downloads/`. The notification has **Try again**. The job then shows **Download stopped**; **Resume download** fetches the files again before the next import. |
-| A mesh is huge or tiny | The model ignored real-world scale. Turn on **Unreal-ready**, or scale the actor; the import checks that agents read (`asset_detail`) give the size in centimeters. |
+| A mesh is huge or tiny | The model ignored real-world scale. Turn on **Unreal-ready** before generating, or scale the actor. |
 | A material looks too shiny, or too rough | The model's map holds the opposite of what its name says. The import uses maps named smoothness as roughness, because PATINA labels its roughness map that way; turn **Invert smoothness** on in Project Settings > Plugins > Scenario and import again for a model whose smoothness map is real smoothness. |
 | Scenario materials render black after turning Substrate on or off | The PBR parent follows the renderer the editor started with. Restart the editor after changing **Substrate materials** in Project Settings > Rendering; new imports then use the matching parent (`M_Scenario_PBR` or `M_Scenario_PBR_Substrate`). |
-| A video or HDR sky is imported but not placed; agents get "Enable the Media Plate plugin..." / "Enable the HDRI Backdrop plugin..." | The asset was imported but cannot be placed without that engine plugin. Enable it in **Edit > Plugins**, restart, then **Place again** in the job's **...** menu. |
+| A video or HDR sky is imported but not placed | It needs Unreal's Media Plate plugin (videos) or HDRI Backdrop plugin (`.hdr` skies). Enable it in **Edit > Plugins**, restart, then **Place again** in the job's **...** menu. |
 
 ## Agents
 
