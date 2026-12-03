@@ -91,7 +91,7 @@ body:
     attributes:
       label: Plugin version
       description: From Edit > Plugins (search "Scenario"), and whether it came from Fab, a GitHub release zip or a source copy.
-      placeholder: 0.3.1 GitHub release # x-release-please-version
+      placeholder: 0.3.2 GitHub release # x-release-please-version
     validations:
       required: true
   - type: textarea
