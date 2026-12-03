@@ -1,0 +1,122 @@
+{
+  "kind": "service",
+  "id": "scenario.canvas.meshy-7-1",
+  "label": "Meshy 7.1",
+  "category": "mesh-generator",
+  "capabilities": [
+    "txt2mesh"
+  ],
+  "auth": "scenario.canvas.account",
+  "provider": "scenario.canvas.cloud",
+  "paramShape": {
+    "maxPromptLength": 600
+  },
+  "params": [
+    {
+      "type": "toggle",
+      "key": "enablePbr",
+      "label": "PBR maps",
+      "default": true
+    },
+    {
+      "type": "select",
+      "key": "textureResolution",
+      "label": "Texture resolution",
+      "default": "2k",
+      "options": [
+        {
+          "value": "2k",
+          "label": "2K"
+        },
+        {
+          "value": "4k",
+          "label": "4K"
+        }
+      ]
+    },
+    {
+      "type": "toggle",
+      "key": "shouldRemesh",
+      "label": "Remesh",
+      "default": false
+    },
+    {
+      "type": "number",
+      "key": "targetPolycount",
+      "label": "Target polycount",
+      "min": 100,
+      "max": 300000,
+      "default": 30000,
+      "integer": true,
+      "visibleIf": {
+        "paramEquals": {
+          "key": "shouldRemesh",
+          "value": true
+        }
+      }
+    },
+    {
+      "type": "select",
+      "key": "topology",
+      "label": "Topology",
+      "default": "triangle",
+      "options": [
+        {
+          "value": "triangle",
+          "label": "Triangle"
+        },
+        {
+          "value": "quad",
+          "label": "Quad"
+        }
+      ],
+      "visibleIf": {
+        "paramEquals": {
+          "key": "shouldRemesh",
+          "value": true
+        }
+      }
+    }
+  ],
+  "outputMediaRequirements": {
+    "mesh": "scenario-asset:mesh"
+  },
+  "transport": {
+    "kind": "rest-poll",
+    "submit": {
+      "url": "https://api.cloud.scenario.com/v1/generate/custom/model_meshy-7-1-txt23d",
+      "method": "POST",
+      "headers": {
+        "Content-Type": "application/json"
+      },
+      "body": {
+        "prompt": "{{params.prompt}}",
+        "enablePbr": "{{params.enablePbr}}",
+        "textureResolution": "{{params.textureResolution}}",
+        "shouldRemesh": "{{params.shouldRemesh}}",
+        "targetPolycount": {
+          "$if": "{{params.shouldRemesh}}",
+          "value": "{{params.targetPolycount}}"
+        },
+        "topology": {
+          "$if": "{{params.shouldRemesh}}",
+          "value": "{{params.topology}}"
+        }
+      }
+    },
+    "poll": {
+      "url": "https://api.cloud.scenario.com/v1/jobs/{{submit.job.jobId}}",
+      "intervalMs": 3000,
+      "timeoutMs": 3600000,
+      "terminalSuccess": "job.status == 'success'",
+      "terminalFailure": "job.status in ['failed', 'failure', 'canceled']",
+      "failureMessageFrom": "job.metadata.error",
+      "progressFrom": "job.progress",
+      "progressMax": 1
+    },
+    "outputs": {
+      "mesh": "job.metadata.assetIds.0"
+    }
+  },
+  "version": 1
+}

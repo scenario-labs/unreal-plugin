@@ -43,6 +43,7 @@ export default {
         "ui", // ScenarioEditor/UI: the Studio tab, composer and their look
         "agent", // ScenarioAgent and ScenarioToolsets: the local MCP server, agent setup, the agent skill
         "lanes", // Resources/Lanes.json: lanes, picks, presets
+        "canvas", // canvas/: the Scenario extension for Unreal Canvas
         "docs", // README.md, docs/
         "tools", // tools/
         "tests", // test harness only; a test for a product area keeps the product scope

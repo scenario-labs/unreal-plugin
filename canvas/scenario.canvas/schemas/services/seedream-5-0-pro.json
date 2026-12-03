@@ -1,0 +1,80 @@
+{
+  "kind": "service",
+  "id": "scenario.canvas.seedream-5-0-pro",
+  "label": "Seedream 5.0 Pro",
+  "category": "image-generator",
+  "capabilities": [
+    "txt2img",
+    "img2img"
+  ],
+  "imageSlots": [
+    {
+      "key": "image",
+      "label": "Reference",
+      "required": false
+    }
+  ],
+  "maxImageSlots": 10,
+  "auth": "scenario.canvas.account",
+  "provider": "scenario.canvas.cloud",
+  "paramShape": {
+    "maxPromptLength": 3500
+  },
+  "params": [
+    {
+      "type": "select",
+      "key": "optimizePromptMode",
+      "label": "Prompt reasoning",
+      "default": "standard",
+      "options": [
+        {
+          "value": "standard",
+          "label": "Standard"
+        },
+        {
+          "value": "fast",
+          "label": "Fast"
+        }
+      ]
+    }
+  ],
+  "mediaRequirements": {
+    "image": "scenario-blob:upload"
+  },
+  "outputMediaRequirements": {
+    "image": "scenario-asset:image"
+  },
+  "transport": {
+    "kind": "rest-poll",
+    "submit": {
+      "url": "https://api.cloud.scenario.com/v1/generate/custom/model_bytedance-seedream-5-0-pro",
+      "method": "POST",
+      "headers": {
+        "Content-Type": "application/json"
+      },
+      "body": {
+        "prompt": "{{params.prompt}}",
+        "numOutputs": 1,
+        "optimizePromptMode": "{{params.optimizePromptMode}}",
+        "referenceImages": {
+          "$if": "{{inputs.image}}",
+          "value": "{{inputs.image}}"
+        }
+      }
+    },
+    "poll": {
+      "url": "https://api.cloud.scenario.com/v1/jobs/{{submit.job.jobId}}",
+      "intervalMs": 2000,
+      "timeoutMs": 900000,
+      "terminalSuccess": "job.status == 'success'",
+      "terminalFailure": "job.status in ['failed', 'failure', 'canceled']",
+      "failureMessageFrom": "job.metadata.error",
+      "progressFrom": "job.progress",
+      "progressMax": 1
+    },
+    "outputs": {
+      "image": "job.metadata.assetIds.0"
+    }
+  },
+  "version": 1
+}

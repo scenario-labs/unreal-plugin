@@ -1,0 +1,14 @@
+{
+  "kind": "auth",
+  "id": "scenario.canvas.account",
+  "scheme": "oauth2-authcode-pkce",
+  "credentialKey": "scenario.canvas.account",
+  "label": "Scenario account",
+  "oauth": {
+    "discoveryUrl": "https://clerk.scenario.com/.well-known/oauth-authorization-server",
+    "scopes": "openid profile email offline_access",
+    "redirectPort": 38919,
+    "displayNameClaim": "email",
+    "clientId": "U67CS7IbpZy0PPe0"
+  }
+}

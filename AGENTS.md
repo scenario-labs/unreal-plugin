@@ -127,6 +127,13 @@ compile the plugin with RunUAT BuildPlugin for the Unreal version a project
 uses and install it into `<Project>/Plugins/Scenario`. Windows PowerShell 5.1
 runs the Windows one (keep it ASCII); macOS's bash 3.2 runs the other.
 
+`canvas/scenario.canvas/` is the Scenario extension for Unreal Canvas
+(Unreal Engine 5.9), kept here until it has a repository of its own: no C++,
+an `extension.json`, model schemas and a panel in plain JavaScript.
+`tools/canvas.py` checks and builds it, and `canvas/README.md` and
+`canvas/ARCHITECTURE.md` describe it. Its panel loads Epic's
+`unrealcanvas-bridge.js`, which this repository does not ship.
+
 The docs site (`tools/build_site.py`, `docs/site/`) is published to GitHub
 Pages, and `unreal.scenario.com` serves it through the Vercel project in
 `tools/site_proxy/`: `vercel.json` forwards every path to Pages, and
@@ -174,6 +181,7 @@ python3 -m unittest discover -s tools/tests   # tests of the Python tools
 uv run --no-project --with markdown==3.10.3 python tools/build_site.py --output <dir>
 node --test "tools/tests/*.test.js"           # the unreal.scenario.com proxy (Node from .nvmrc)
 python3 tools/contract_check.py               # free live check, needs a test key
+python3 tools/canvas.py check                 # the Unreal Canvas extension, against the rules the app loads it by
 tools/release/attach.sh [Win64 zips]          # after a release PR merge: build, test, attach the zips, publish
 powershell -File tools\release\build-win64.ps1 -EngineRoot <UE>   # on Windows: build, test, pack a Win64 zip
 ./Install-macOS.command --project <file.uproject> --yes   # the macOS installer, without dialogs
@@ -227,8 +235,8 @@ publish job refuses a release without all four (`release.py zip-names`).
 
 - Branch from `main`; pull requests are squash-merged, so the PR title becomes
   the commit header and the changelog line. Titles follow Conventional Commits
-  with a scope: `core`, `editor`, `ui`, `agent`, `lanes`, `docs`, `tools`,
-  `tests`, `ci`, `deps`, `release`, `repo`. Example:
+  with a scope: `core`, `editor`, `ui`, `agent`, `lanes`, `canvas`, `docs`,
+  `tools`, `tests`, `ci`, `deps`, `release`, `repo`. Example:
   `fix(editor): keep the selection after placing a material`.
   `commitlint.config.mjs` holds these rules; the `pr-title` and `commits`
   checks enforce them on titles and commits.

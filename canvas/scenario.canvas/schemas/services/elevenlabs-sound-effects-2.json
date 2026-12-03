@@ -1,0 +1,73 @@
+{
+  "kind": "service",
+  "id": "scenario.canvas.elevenlabs-sound-effects-2",
+  "label": "ElevenLabs Sound Effects 2",
+  "category": "audio-generator",
+  "capabilities": [
+    "txt2audio"
+  ],
+  "auth": "scenario.canvas.account",
+  "provider": "scenario.canvas.cloud",
+  "paramShape": {
+    "maxPromptLength": 450
+  },
+  "params": [
+    {
+      "type": "number",
+      "key": "durationSeconds",
+      "label": "Duration (s)",
+      "min": 0.5,
+      "max": 30,
+      "default": 5,
+      "step": 0.5
+    },
+    {
+      "type": "toggle",
+      "key": "loop",
+      "label": "Loop",
+      "default": false
+    },
+    {
+      "type": "slider",
+      "key": "promptInfluence",
+      "label": "Prompt influence",
+      "min": 0,
+      "max": 1,
+      "step": 0.05,
+      "default": 0.3
+    }
+  ],
+  "outputMediaRequirements": {
+    "audio": "scenario-asset:audio"
+  },
+  "transport": {
+    "kind": "rest-poll",
+    "submit": {
+      "url": "https://api.cloud.scenario.com/v1/generate/custom/model_elevenlabs-sound-effects-v2",
+      "method": "POST",
+      "headers": {
+        "Content-Type": "application/json"
+      },
+      "body": {
+        "text": "{{params.prompt}}",
+        "durationSeconds": "{{params.durationSeconds}}",
+        "loop": "{{params.loop}}",
+        "promptInfluence": "{{params.promptInfluence}}"
+      }
+    },
+    "poll": {
+      "url": "https://api.cloud.scenario.com/v1/jobs/{{submit.job.jobId}}",
+      "intervalMs": 3000,
+      "timeoutMs": 3600000,
+      "terminalSuccess": "job.status == 'success'",
+      "terminalFailure": "job.status in ['failed', 'failure', 'canceled']",
+      "failureMessageFrom": "job.metadata.error",
+      "progressFrom": "job.progress",
+      "progressMax": 1
+    },
+    "outputs": {
+      "audio": "job.metadata.assetIds.0"
+    }
+  },
+  "version": 1
+}

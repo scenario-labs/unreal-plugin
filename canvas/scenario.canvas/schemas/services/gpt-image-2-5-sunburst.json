@@ -1,0 +1,117 @@
+{
+  "kind": "service",
+  "id": "scenario.canvas.gpt-image-2-5-sunburst",
+  "label": "GPT Image 2.5 Sunburst",
+  "category": "image-generator",
+  "capabilities": [
+    "txt2img",
+    "img2img"
+  ],
+  "imageSlots": [
+    {
+      "key": "image",
+      "label": "Reference",
+      "required": false
+    }
+  ],
+  "maxImageSlots": 16,
+  "auth": "scenario.canvas.account",
+  "provider": "scenario.canvas.cloud",
+  "paramShape": {
+    "maxPromptLength": 32000
+  },
+  "params": [
+    {
+      "type": "select",
+      "key": "quality",
+      "label": "Quality",
+      "default": "auto",
+      "options": [
+        {
+          "value": "auto",
+          "label": "Auto"
+        },
+        {
+          "value": "low",
+          "label": "Low"
+        },
+        {
+          "value": "medium",
+          "label": "Medium"
+        },
+        {
+          "value": "high",
+          "label": "High"
+        },
+        {
+          "value": "xhigh",
+          "label": "Extra high"
+        },
+        {
+          "value": "max",
+          "label": "Max"
+        }
+      ]
+    },
+    {
+      "type": "select",
+      "key": "background",
+      "label": "Background",
+      "default": "auto",
+      "options": [
+        {
+          "value": "auto",
+          "label": "Auto"
+        },
+        {
+          "value": "opaque",
+          "label": "Opaque"
+        },
+        {
+          "value": "transparent",
+          "label": "Transparent"
+        }
+      ]
+    }
+  ],
+  "mediaRequirements": {
+    "image": "scenario-blob:upload"
+  },
+  "outputMediaRequirements": {
+    "image": "scenario-asset:image"
+  },
+  "transport": {
+    "kind": "rest-poll",
+    "submit": {
+      "url": "https://api.cloud.scenario.com/v1/generate/custom/model_openai-gpt-image-2-5-sunburst",
+      "method": "POST",
+      "headers": {
+        "Content-Type": "application/json"
+      },
+      "body": {
+        "prompt": "{{params.prompt}}",
+        "numOutputs": 1,
+        "quality": "{{params.quality}}",
+        "background": "{{params.background}}",
+        "referenceImages": {
+          "$if": "{{inputs.image}}",
+          "value": "{{inputs.image}}"
+        }
+      }
+    },
+    "poll": {
+      "url": "https://api.cloud.scenario.com/v1/jobs/{{submit.job.jobId}}",
+      "intervalMs": 2000,
+      "timeoutMs": 900000,
+      "terminalSuccess": "job.status == 'success'",
+      "terminalFailure": "job.status in ['failed', 'failure', 'canceled']",
+      "failureMessageFrom": "job.metadata.error",
+      "progressFrom": "job.progress",
+      "progressMax": 1
+    },
+    "outputs": {
+      "image": "job.metadata.assetIds.0"
+    }
+  },
+  "version": 1
+}

@@ -1,0 +1,41 @@
+{
+  "kind": "media",
+  "id": "scenario.canvas.upload",
+  "produces": "scenario-blob:upload",
+  "accepts": ["image", "video", "audio", "mesh"],
+  "kinds": { "mesh": "3d" },
+  "contentTypes": { "model/fbx": "application/octet-stream" },
+  "auth": "scenario.canvas.account",
+  "transport": {
+    "kind": "rest-multipart-upload",
+    "initiate": {
+      "url": "https://api.cloud.scenario.com/v1/uploads",
+      "method": "POST",
+      "headers": { "Content-Type": "application/json" },
+      "body": {
+        "fileName": "{{params.fileName}}",
+        "fileSize": "{{params.fileSize}}",
+        "kind": "{{params.kind}}",
+        "contentType": "{{params.contentType}}",
+        "parts": 1
+      }
+    },
+    "uploadPut": { "urlFrom": "upload.parts[0].url", "contentTypeFrom": "params.contentType" },
+    "complete": {
+      "url": "https://api.cloud.scenario.com/v1/uploads/{{env.upload.id}}/action",
+      "method": "POST",
+      "headers": { "Content-Type": "application/json" },
+      "body": { "action": "complete" }
+    },
+    "finalize": {
+      "url": "https://api.cloud.scenario.com/v1/uploads/{{env.upload.id}}",
+      "intervalMs": 1000,
+      "timeoutMs": 60000,
+      "terminalSuccess": "upload.status == 'imported'",
+      "terminalFailure": "upload.status == 'failed'",
+      "failureMessageFrom": "upload.errorMessage"
+    },
+    "outputs": { "url": "upload.entityId" }
+  },
+  "version": 1
+}

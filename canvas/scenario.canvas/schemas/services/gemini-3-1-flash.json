@@ -1,0 +1,103 @@
+{
+  "kind": "service",
+  "id": "scenario.canvas.gemini-3-1-flash",
+  "label": "Gemini 3.1",
+  "category": "image-generator",
+  "capabilities": [
+    "txt2img",
+    "img2img"
+  ],
+  "imageSlots": [
+    {
+      "key": "image",
+      "label": "Reference",
+      "required": false
+    }
+  ],
+  "maxImageSlots": 14,
+  "auth": "scenario.canvas.account",
+  "provider": "scenario.canvas.cloud",
+  "params": [
+    {
+      "type": "aspectRatio",
+      "key": "aspectRatio",
+      "label": "Aspect ratio",
+      "options": [
+        "auto",
+        "1:1",
+        "16:9",
+        "9:16",
+        "4:3",
+        "3:4",
+        "3:2",
+        "2:3",
+        "21:9"
+      ],
+      "default": "auto"
+    },
+    {
+      "type": "select",
+      "key": "resolution",
+      "label": "Resolution",
+      "default": "1K",
+      "options": [
+        {
+          "value": "1K",
+          "label": "1K"
+        },
+        {
+          "value": "2K",
+          "label": "2K"
+        },
+        {
+          "value": "4K",
+          "label": "4K"
+        },
+        {
+          "value": "512",
+          "label": "512 px"
+        }
+      ]
+    }
+  ],
+  "mediaRequirements": {
+    "image": "scenario-blob:upload"
+  },
+  "outputMediaRequirements": {
+    "image": "scenario-asset:image"
+  },
+  "transport": {
+    "kind": "rest-poll",
+    "submit": {
+      "url": "https://api.cloud.scenario.com/v1/generate/custom/model_google-gemini-3-1-flash",
+      "method": "POST",
+      "headers": {
+        "Content-Type": "application/json"
+      },
+      "body": {
+        "prompt": "{{params.prompt}}",
+        "numOutputs": 1,
+        "aspectRatio": "{{params.aspectRatio}}",
+        "resolution": "{{params.resolution}}",
+        "referenceImages": {
+          "$if": "{{inputs.image}}",
+          "value": "{{inputs.image}}"
+        }
+      }
+    },
+    "poll": {
+      "url": "https://api.cloud.scenario.com/v1/jobs/{{submit.job.jobId}}",
+      "intervalMs": 2000,
+      "timeoutMs": 900000,
+      "terminalSuccess": "job.status == 'success'",
+      "terminalFailure": "job.status in ['failed', 'failure', 'canceled']",
+      "failureMessageFrom": "job.metadata.error",
+      "progressFrom": "job.progress",
+      "progressMax": 1
+    },
+    "outputs": {
+      "image": "job.metadata.assetIds.0"
+    }
+  },
+  "version": 1
+}

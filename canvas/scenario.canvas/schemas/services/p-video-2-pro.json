@@ -1,0 +1,124 @@
+{
+  "kind": "service",
+  "id": "scenario.canvas.p-video-2-pro",
+  "label": "P-Video 2 Pro",
+  "category": "video-generator",
+  "capabilities": [
+    "txt2video",
+    "img2video"
+  ],
+  "pins": [
+    {
+      "id": "startImage",
+      "label": "Start frame",
+      "dataType": "image",
+      "semantic": "start_frame",
+      "apiKey": "image"
+    },
+    {
+      "id": "endImage",
+      "label": "End frame",
+      "dataType": "image",
+      "semantic": "end_frame",
+      "apiKey": "lastFrameImage"
+    }
+  ],
+  "auth": "scenario.canvas.account",
+  "provider": "scenario.canvas.cloud",
+  "paramShape": {
+    "maxPromptLength": 2048
+  },
+  "durations": [
+    "5",
+    "10",
+    "15"
+  ],
+  "aspectRatios": [
+    "16:9",
+    "9:16",
+    "1:1",
+    "4:3",
+    "3:4",
+    "3:2",
+    "2:3"
+  ],
+  "resolutions": [
+    "768p",
+    "480p"
+  ],
+  "params": [
+    {
+      "type": "select",
+      "key": "mode",
+      "label": "Mode",
+      "default": "speed",
+      "options": [
+        {
+          "value": "speed",
+          "label": "Speed"
+        },
+        {
+          "value": "cost",
+          "label": "Cost"
+        },
+        {
+          "value": "quality",
+          "label": "Quality"
+        }
+      ]
+    },
+    {
+      "type": "seed",
+      "key": "seed"
+    }
+  ],
+  "mediaRequirements": {
+    "image": "scenario-blob:upload"
+  },
+  "outputMediaRequirements": {
+    "video": "scenario-asset:video"
+  },
+  "transport": {
+    "kind": "rest-poll",
+    "submit": {
+      "url": "https://api.cloud.scenario.com/v1/generate/custom/model_pruna-p-video-2-pro",
+      "method": "POST",
+      "headers": {
+        "Content-Type": "application/json"
+      },
+      "body": {
+        "prompt": "{{params.prompt}}",
+        "duration": "{{params.duration}}",
+        "aspectRatio": "{{params.aspectRatio}}",
+        "resolution": "{{params.resolution}}",
+        "mode": "{{params.mode}}",
+        "seed": {
+          "$if": "{{params.seed}}",
+          "value": "{{params.seed}}"
+        },
+        "image": {
+          "$if": "{{inputs.image}}",
+          "value": "{{inputs.image}}"
+        },
+        "lastFrameImage": {
+          "$if": "{{inputs.lastFrameImage}}",
+          "value": "{{inputs.lastFrameImage}}"
+        }
+      }
+    },
+    "poll": {
+      "url": "https://api.cloud.scenario.com/v1/jobs/{{submit.job.jobId}}",
+      "intervalMs": 3000,
+      "timeoutMs": 3600000,
+      "terminalSuccess": "job.status == 'success'",
+      "terminalFailure": "job.status in ['failed', 'failure', 'canceled']",
+      "failureMessageFrom": "job.metadata.error",
+      "progressFrom": "job.progress",
+      "progressMax": 1
+    },
+    "outputs": {
+      "video": "job.metadata.assetIds.0"
+    }
+  },
+  "version": 1
+}

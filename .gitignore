@@ -40,3 +40,6 @@ tests/reports/
 
 # Host project content made during manual tests (generated assets, per-user folders)
 /Content/
+
+# The Unreal Canvas bridge: Epic's file, copied in by tools/canvas.py build, not shipped here
+canvas/scenario.canvas/panel/unrealcanvas-bridge.js

@@ -1,0 +1,72 @@
+/* Copyright (c) 2026 Scenario Inc. Licensed under the MIT License. */
+/* The app's own colors come from the bridge as CSS custom properties; the fallbacks are its dark theme. */
+:root {
+  --text: var(--color-text-primary, #e6e6e6);
+  --text-2: var(--color-text-secondary, #b0b0b0);
+  --muted: var(--color-text-muted, #888);
+  --bg: var(--color-bg-surface, #1b1d22);
+  --bg-deep: var(--color-bg-base, #121317);
+  --bg-up: var(--color-bg-elevated, #24262c);
+  --line: var(--color-border, #34363d);
+  --accent: var(--color-accent, #0070e0);
+}
+* { box-sizing: border-box; }
+html, body { height: 100%; }
+body { margin: 0; padding: 10px 12px 112px; font: 12px/1.45 system-ui, -apple-system, "Segoe UI", sans-serif; color: var(--text); background: var(--bg); }
+button, input, select { font: inherit; color: inherit; }
+[hidden] { display: none !important; }
+.muted { color: var(--muted); }
+.small { font-size: 11px; }
+h1 { margin: 14px 0 6px; font-size: 14px; font-weight: 600; }
+h2 { margin: 14px 0 4px; font-size: 11px; font-weight: 600; text-transform: uppercase; letter-spacing: 0.04em; color: var(--text-2); }
+
+#top { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 8px; }
+.brand { display: flex; align-items: center; gap: 7px; font-weight: 600; font-size: 13px; }
+.brand img { width: 18px; height: 18px; }
+#account { display: flex; gap: 6px; }
+.chip { padding: 3px 9px; border-radius: 999px; border: 1px solid var(--line); background: var(--bg-up); cursor: pointer; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.chip:hover { border-color: var(--accent); }
+.chip.icon { padding: 3px 8px; }
+
+.menu { display: grid; gap: 8px; padding: 10px; margin-bottom: 10px; border-radius: 8px; border: 1px solid var(--line); background: var(--bg-up); }
+.menu label { display: grid; gap: 3px; color: var(--text-2); }
+.menu select { width: 100%; padding: 4px 6px; border-radius: 6px; border: 1px solid var(--line); background: var(--bg-deep); }
+
+button.primary, button.secondary { width: 100%; padding: 7px 10px; border-radius: 6px; font-weight: 600; cursor: pointer; }
+button.primary { border: 1px solid var(--accent); background: var(--accent); color: #fff; }
+button.secondary { border: 1px solid var(--line); background: var(--bg-up); }
+button:disabled { opacity: 0.45; cursor: default; }
+button.link { padding: 0; border: 0; background: none; color: var(--accent); cursor: pointer; text-align: left; }
+
+.code { margin: 8px 0 10px; padding: 10px; border-radius: 8px; border: 1px dashed var(--line); background: var(--bg-deep); font: 600 20px/1 ui-monospace, Menlo, Consolas, monospace; letter-spacing: 0.12em; text-align: center; user-select: all; }
+#code-box { display: grid; gap: 8px; margin-top: 10px; }
+
+.tabs { display: flex; gap: 2px; margin-bottom: 10px; border-bottom: 1px solid var(--line); }
+.tabs button { padding: 6px 10px; border: 0; border-bottom: 2px solid transparent; background: none; color: var(--text-2); cursor: pointer; }
+.tabs button[aria-selected="true"] { color: var(--text); border-bottom-color: var(--accent); }
+
+#search { width: 100%; padding: 6px 9px; border-radius: 6px; border: 1px solid var(--line); background: var(--bg-deep); }
+.kinds { display: flex; flex-wrap: wrap; gap: 4px; margin: 8px 0; }
+.kinds button { padding: 2px 9px; border-radius: 999px; border: 1px solid var(--line); background: none; color: var(--text-2); cursor: pointer; }
+.kinds button.on { color: var(--text); border-color: var(--accent); background: var(--bg-up); }
+
+.grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(84px, 1fr)); gap: 6px; }
+.tile { position: relative; aspect-ratio: 1; padding: 0; overflow: hidden; border-radius: 6px; border: 2px solid transparent; background: var(--bg-deep); cursor: pointer; }
+.tile img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.tile.selected { border-color: var(--accent); }
+.tile.selected::after { content: "\2713"; position: absolute; top: 4px; right: 4px; width: 18px; height: 18px; border-radius: 50%; background: var(--accent); color: #fff; font-size: 11px; line-height: 18px; text-align: center; }
+.tile .glyph { display: grid; place-items: center; height: 100%; color: var(--text-2); font-weight: 600; }
+.tile .badge { position: absolute; left: 4px; bottom: 4px; padding: 0 5px; border-radius: 4px; background: rgba(0, 0, 0, 0.65); color: #fff; font-size: 10px; }
+#more { margin-top: 8px; }
+#empty { margin-top: 12px; text-align: center; }
+
+.actions { position: fixed; left: 0; right: 0; bottom: 0; display: grid; gap: 6px; padding: 8px 12px; background: var(--bg); border-top: 1px solid var(--line); }
+#tab-models ul { margin: 0; padding: 0 0 0 16px; }
+#tab-models li { padding: 2px 0; }
+#all-models { margin-top: 12px; }
+
+#status { position: fixed; left: 0; right: 0; bottom: 78px; padding: 5px 12px; background: var(--bg); border-top: 1px solid var(--line); color: var(--text-2); pointer-events: none; }
+#signed-out:not([hidden]) ~ #status { bottom: 0; }
+#status:empty { display: none; }
+#status.error { color: #ff8a80; }
+#status.ok { color: #7bd88f; }

@@ -1,0 +1,90 @@
+{
+  "kind": "service",
+  "id": "scenario.canvas.skybox-gpt",
+  "label": "Scenario Skybox GPT",
+  "category": "image-generator",
+  "capabilities": [
+    "txt2img",
+    "img2img"
+  ],
+  "imageSlots": [
+    {
+      "key": "image",
+      "label": "Reference",
+      "required": false
+    }
+  ],
+  "maxImageSlots": 10,
+  "auth": "scenario.canvas.account",
+  "provider": "scenario.canvas.cloud",
+  "paramShape": {
+    "maxPromptLength": 2048
+  },
+  "params": [
+    {
+      "type": "select",
+      "key": "quality",
+      "label": "Quality",
+      "default": "high",
+      "options": [
+        {
+          "value": "high",
+          "label": "High"
+        },
+        {
+          "value": "medium",
+          "label": "Medium"
+        },
+        {
+          "value": "low",
+          "label": "Low"
+        },
+        {
+          "value": "auto",
+          "label": "Auto"
+        }
+      ]
+    }
+  ],
+  "mediaRequirements": {
+    "image": "scenario-blob:upload"
+  },
+  "outputMediaRequirements": {
+    "image": "scenario-asset:image"
+  },
+  "transport": {
+    "kind": "rest-poll",
+    "submit": {
+      "url": "https://api.cloud.scenario.com/v1/generate/custom/model_scenario-skybox-gpt",
+      "method": "POST",
+      "headers": {
+        "Content-Type": "application/json"
+      },
+      "body": {
+        "prompt": "{{params.prompt}}",
+        "numOutputs": 1,
+        "quality": "{{params.quality}}",
+        "referenceImages": {
+          "$if": "{{inputs.image}}",
+          "value": "{{inputs.image}}"
+        },
+        "width": 2048,
+        "height": 1024
+      }
+    },
+    "poll": {
+      "url": "https://api.cloud.scenario.com/v1/jobs/{{submit.job.jobId}}",
+      "intervalMs": 2000,
+      "timeoutMs": 900000,
+      "terminalSuccess": "job.status == 'success'",
+      "terminalFailure": "job.status in ['failed', 'failure', 'canceled']",
+      "failureMessageFrom": "job.metadata.error",
+      "progressFrom": "job.progress",
+      "progressMax": 1
+    },
+    "outputs": {
+      "image": "job.metadata.assetIds.0"
+    }
+  },
+  "version": 1
+}

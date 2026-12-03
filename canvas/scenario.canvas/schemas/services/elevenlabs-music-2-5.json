@@ -1,0 +1,72 @@
+{
+  "kind": "service",
+  "id": "scenario.canvas.elevenlabs-music-2-5",
+  "label": "ElevenLabs Music 2.5",
+  "category": "audio-generator",
+  "capabilities": [
+    "txt2audio"
+  ],
+  "auth": "scenario.canvas.account",
+  "provider": "scenario.canvas.cloud",
+  "paramShape": {
+    "maxPromptLength": 4100
+  },
+  "params": [
+    {
+      "type": "number",
+      "key": "durationSeconds",
+      "label": "Duration (s)",
+      "min": 3,
+      "max": 600,
+      "default": 30,
+      "step": 1,
+      "integer": true
+    },
+    {
+      "type": "toggle",
+      "key": "forceInstrumental",
+      "label": "Instrumental",
+      "default": false
+    },
+    {
+      "type": "seed",
+      "key": "seed"
+    }
+  ],
+  "outputMediaRequirements": {
+    "audio": "scenario-asset:audio"
+  },
+  "transport": {
+    "kind": "rest-poll",
+    "submit": {
+      "url": "https://api.cloud.scenario.com/v1/generate/custom/model_elevenlabs-music-v2-5",
+      "method": "POST",
+      "headers": {
+        "Content-Type": "application/json"
+      },
+      "body": {
+        "prompt": "{{params.prompt}}",
+        "durationSeconds": "{{params.durationSeconds}}",
+        "forceInstrumental": "{{params.forceInstrumental}}",
+        "seed": {
+          "$if": "{{params.seed}}",
+          "value": "{{params.seed}}"
+        }
+      }
+    },
+    "poll": {
+      "url": "https://api.cloud.scenario.com/v1/jobs/{{submit.job.jobId}}",
+      "intervalMs": 3000,
+      "timeoutMs": 3600000,
+      "terminalSuccess": "job.status == 'success'",
+      "terminalFailure": "job.status in ['failed', 'failure', 'canceled']",
+      "failureMessageFrom": "job.metadata.error",
+      "progressFrom": "job.progress",
+      "progressMax": 1
+    },
+    "outputs": {
+      "audio": "job.metadata.assetIds.0"
+    }
+  },
+  "version": 1
+}

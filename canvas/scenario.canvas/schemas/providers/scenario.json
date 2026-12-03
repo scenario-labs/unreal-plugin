@@ -1,0 +1,6 @@
+{
+  "kind": "provider",
+  "id": "scenario.canvas.cloud",
+  "displayName": "Scenario",
+  "defaultAuth": "scenario.canvas.account"
+}

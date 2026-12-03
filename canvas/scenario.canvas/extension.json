@@ -1,0 +1,99 @@
+{
+  "manifestVersion": 1,
+  "id": "scenario.canvas",
+  "name": "Scenario",
+  "version": "0.1.0",
+  "publisher": "Scenario",
+  "description": "Scenario's image, video, 3D and audio models in the Model menu, signed in with your Scenario account. A Scenario panel brings your Scenario library onto the canvas, sends cards back to it, and shows your credits.",
+  "icon": "icon.svg",
+  "unrealcanvas": ">=0.24.0",
+  "repository": { "url": "https://github.com/scenario-labs/unreal-plugin", "directory": "canvas/scenario.canvas" },
+  "support": { "url": "https://help.scenario.com" },
+  "capabilities": [
+    { "service": "unrealcanvas.selection", "version": "^1",
+      "reason": "Send the cards you select to your Scenario library" },
+    { "service": "unrealcanvas.canvas", "version": "^1", "methods": ["active", "read", "file"],
+      "reason": "Read the result of a card you send to your Scenario library" },
+    { "service": "unrealcanvas.library", "version": "^1", "methods": ["import"],
+      "reason": "Bring assets from your Scenario library onto the canvas" },
+    { "service": "unrealcanvas.net", "version": "^1",
+      "reason": "Sign in to Scenario, and download thumbnails and assets from your Scenario library" },
+    { "service": "unrealcanvas.storage", "version": "^1",
+      "reason": "Keep the panel signed in to Scenario and remember your team and project" },
+    { "service": "unrealcanvas.ui", "version": "^1",
+      "reason": "Open Scenario's sign-in page and plans page in your browser" }
+  ],
+  "networking": {
+    "outboundHosts": [
+      "api.cloud.scenario.com",
+      "cdn.cloud.scenario.com",
+      "cdn.scenario.com",
+      "clerk.scenario.com",
+      "accounts.scenario.com",
+      "app.scenario.com",
+      "*.amazonaws.com"
+    ]
+  },
+  "contributions": {
+    "panels": [
+      { "id": "main", "title": "Scenario", "location": "left-rail", "entry": "panel/index.html", "icon": "icon.svg" }
+    ],
+    "commands": [
+      { "id": "open", "title": "Open Scenario", "run": { "panel": "main" } },
+      { "id": "send", "title": "Send to Scenario", "run": { "message": { "panel": "main", "data": { "action": "send" } } } },
+      { "id": "browse", "title": "Add from Scenario library", "run": { "message": { "panel": "main", "data": { "action": "library" } } } }
+    ],
+    "menus": {
+      "app.toolbar": [{ "command": "open" }],
+      "canvas.pane": [{ "command": "browse" }],
+      "card.context": [
+        { "command": "send", "when": { "outputType": "image" } },
+        { "command": "send", "when": { "outputType": "video" } },
+        { "command": "send", "when": { "outputType": "audio" } },
+        { "command": "send", "when": { "outputType": "mesh" } }
+      ],
+      "selection.context": [{ "command": "send", "when": { "selection": "many" } }],
+      "viewer.toolbar": [{ "command": "send", "when": { "outputType": "image" } }]
+    },
+    "tools": [
+      {
+        "id": "search-library",
+        "description": "Search the user's Scenario library (the images, videos, 3D models and sounds they made or uploaded on Scenario). Returns up to 20 assets with their id, name, kind and prompt. Use before add-to-canvas.",
+        "inputSchema": {
+          "type": "object",
+          "properties": {
+            "query": { "type": "string", "description": "Words to look for, such as 'stone castle'. Leave out for the newest assets." },
+            "kind": { "type": "string", "enum": ["image", "video", "3d", "audio"], "description": "Only assets of this kind." }
+          }
+        },
+        "run": { "panel": "main" }
+      },
+      {
+        "id": "add-to-canvas",
+        "description": "Place assets from the user's Scenario library on the canvas in front, as cards. Takes asset ids from search-library (up to 10). Returns the card ids. Costs nothing.",
+        "inputSchema": {
+          "type": "object",
+          "properties": { "assetIds": { "type": "array", "items": { "type": "string" }, "maxItems": 10 } },
+          "required": ["assetIds"]
+        },
+        "run": { "panel": "main" }
+      },
+      {
+        "id": "send-to-scenario",
+        "description": "Upload the results of cards on the canvas in front to the user's Scenario library, so their team can find them on Scenario. Takes card ids (up to 10). Returns the new Scenario asset ids. Costs nothing.",
+        "inputSchema": {
+          "type": "object",
+          "properties": { "cardIds": { "type": "array", "items": { "type": "string" }, "maxItems": 10 } },
+          "required": ["cardIds"]
+        },
+        "run": { "panel": "main" }
+      },
+      {
+        "id": "credits",
+        "description": "The Scenario credits (CU) left on the user's Scenario team this billing period, and the team and project the panel uses.",
+        "inputSchema": { "type": "object", "properties": {} },
+        "run": { "panel": "main" }
+      }
+    ]
+  }
+}

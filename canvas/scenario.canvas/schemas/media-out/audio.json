@@ -1,0 +1,13 @@
+{
+  "kind": "media-out",
+  "id": "scenario.canvas.asset-audio",
+  "consumes": "scenario-asset:audio",
+  "produces": "audio",
+  "auth": "scenario.canvas.account",
+  "transport": {
+    "kind": "url-and-fetch",
+    "lookup": { "url": "https://api.cloud.scenario.com/v1/assets/{{token}}", "extractUrl": "asset.url" },
+    "download": {}
+  },
+  "version": 1
+}

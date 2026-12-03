@@ -1,0 +1,100 @@
+{
+  "kind": "service",
+  "id": "scenario.canvas.tripo-3-1",
+  "label": "Tripo 3.1",
+  "category": "mesh-generator",
+  "capabilities": [
+    "img2mesh"
+  ],
+  "imageSlots": [
+    {
+      "key": "image",
+      "label": "Image",
+      "semantic": "source_image",
+      "required": true
+    }
+  ],
+  "auth": "scenario.canvas.account",
+  "provider": "scenario.canvas.cloud",
+  "params": [
+    {
+      "type": "toggle",
+      "key": "texture",
+      "label": "Texture",
+      "default": true
+    },
+    {
+      "type": "toggle",
+      "key": "pbr",
+      "label": "PBR maps",
+      "default": true
+    },
+    {
+      "type": "select",
+      "key": "geometryQuality",
+      "label": "Geometry quality",
+      "default": "standard",
+      "options": [
+        {
+          "value": "standard",
+          "label": "Standard"
+        },
+        {
+          "value": "detailed",
+          "label": "Detailed"
+        }
+      ]
+    },
+    {
+      "type": "toggle",
+      "key": "smartLowPoly",
+      "label": "Smart low poly",
+      "default": false
+    },
+    {
+      "type": "seed",
+      "key": "seed"
+    }
+  ],
+  "mediaRequirements": {
+    "image": "scenario-blob:upload"
+  },
+  "outputMediaRequirements": {
+    "mesh": "scenario-asset:mesh"
+  },
+  "transport": {
+    "kind": "rest-poll",
+    "submit": {
+      "url": "https://api.cloud.scenario.com/v1/generate/custom/model_tripo-v3-1-image-to-3d",
+      "method": "POST",
+      "headers": {
+        "Content-Type": "application/json"
+      },
+      "body": {
+        "image": "{{inputs.image}}",
+        "texture": "{{params.texture}}",
+        "pbr": "{{params.pbr}}",
+        "geometryQuality": "{{params.geometryQuality}}",
+        "smartLowPoly": "{{params.smartLowPoly}}",
+        "seed": {
+          "$if": "{{params.seed}}",
+          "value": "{{params.seed}}"
+        }
+      }
+    },
+    "poll": {
+      "url": "https://api.cloud.scenario.com/v1/jobs/{{submit.job.jobId}}",
+      "intervalMs": 3000,
+      "timeoutMs": 3600000,
+      "terminalSuccess": "job.status == 'success'",
+      "terminalFailure": "job.status in ['failed', 'failure', 'canceled']",
+      "failureMessageFrom": "job.metadata.error",
+      "progressFrom": "job.progress",
+      "progressMax": 1
+    },
+    "outputs": {
+      "mesh": "job.metadata.assetIds.0"
+    }
+  },
+  "version": 1
+}

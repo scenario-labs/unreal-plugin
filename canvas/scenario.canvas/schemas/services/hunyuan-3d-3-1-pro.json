@@ -1,0 +1,88 @@
+{
+  "kind": "service",
+  "id": "scenario.canvas.hunyuan-3d-3-1-pro",
+  "label": "Hunyuan 3D 3.1 Pro",
+  "category": "mesh-generator",
+  "capabilities": [
+    "img2mesh"
+  ],
+  "imageSlots": [
+    {
+      "key": "image",
+      "label": "Image",
+      "semantic": "source_image",
+      "required": true
+    }
+  ],
+  "auth": "scenario.canvas.account",
+  "provider": "scenario.canvas.cloud",
+  "params": [
+    {
+      "type": "select",
+      "key": "generateType",
+      "label": "Output",
+      "default": "Normal",
+      "options": [
+        {
+          "value": "Normal",
+          "label": "Textured"
+        },
+        {
+          "value": "Geometry",
+          "label": "Mesh only"
+        }
+      ]
+    },
+    {
+      "type": "toggle",
+      "key": "enablePbr",
+      "label": "PBR maps",
+      "default": false
+    },
+    {
+      "type": "number",
+      "key": "faceCount",
+      "label": "Face count",
+      "min": 40000,
+      "max": 1500000,
+      "default": 500000,
+      "integer": true
+    }
+  ],
+  "mediaRequirements": {
+    "image": "scenario-blob:upload"
+  },
+  "outputMediaRequirements": {
+    "mesh": "scenario-asset:mesh"
+  },
+  "transport": {
+    "kind": "rest-poll",
+    "submit": {
+      "url": "https://api.cloud.scenario.com/v1/generate/custom/model_hunyuan-3d-pro-3-1-i23d",
+      "method": "POST",
+      "headers": {
+        "Content-Type": "application/json"
+      },
+      "body": {
+        "image": "{{inputs.image}}",
+        "generateType": "{{params.generateType}}",
+        "enablePbr": "{{params.enablePbr}}",
+        "faceCount": "{{params.faceCount}}"
+      }
+    },
+    "poll": {
+      "url": "https://api.cloud.scenario.com/v1/jobs/{{submit.job.jobId}}",
+      "intervalMs": 3000,
+      "timeoutMs": 3600000,
+      "terminalSuccess": "job.status == 'success'",
+      "terminalFailure": "job.status in ['failed', 'failure', 'canceled']",
+      "failureMessageFrom": "job.metadata.error",
+      "progressFrom": "job.progress",
+      "progressMax": 1
+    },
+    "outputs": {
+      "mesh": "job.metadata.assetIds.0"
+    }
+  },
+  "version": 1
+}

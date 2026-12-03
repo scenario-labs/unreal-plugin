@@ -1,0 +1,93 @@
+{
+  "kind": "service",
+  "id": "scenario.canvas.tripo-p2",
+  "label": "Tripo P2",
+  "category": "mesh-generator",
+  "capabilities": [
+    "txt2mesh"
+  ],
+  "auth": "scenario.canvas.account",
+  "provider": "scenario.canvas.cloud",
+  "paramShape": {
+    "maxPromptLength": 1024
+  },
+  "params": [
+    {
+      "type": "toggle",
+      "key": "texture",
+      "label": "Texture",
+      "default": true
+    },
+    {
+      "type": "toggle",
+      "key": "pbr",
+      "label": "PBR maps",
+      "default": false
+    },
+    {
+      "type": "select",
+      "key": "textureQuality",
+      "label": "Texture quality",
+      "default": "detailed",
+      "options": [
+        {
+          "value": "detailed",
+          "label": "Detailed"
+        },
+        {
+          "value": "standard",
+          "label": "Standard"
+        },
+        {
+          "value": "fast",
+          "label": "Fast"
+        },
+        {
+          "value": "extreme",
+          "label": "Extreme"
+        }
+      ]
+    },
+    {
+      "type": "seed",
+      "key": "seed"
+    }
+  ],
+  "outputMediaRequirements": {
+    "mesh": "scenario-asset:mesh"
+  },
+  "transport": {
+    "kind": "rest-poll",
+    "submit": {
+      "url": "https://api.cloud.scenario.com/v1/generate/custom/model_tripo-p2-text-to-3d",
+      "method": "POST",
+      "headers": {
+        "Content-Type": "application/json"
+      },
+      "body": {
+        "prompt": "{{params.prompt}}",
+        "texture": "{{params.texture}}",
+        "pbr": "{{params.pbr}}",
+        "textureQuality": "{{params.textureQuality}}",
+        "seed": {
+          "$if": "{{params.seed}}",
+          "value": "{{params.seed}}"
+        }
+      }
+    },
+    "poll": {
+      "url": "https://api.cloud.scenario.com/v1/jobs/{{submit.job.jobId}}",
+      "intervalMs": 3000,
+      "timeoutMs": 3600000,
+      "terminalSuccess": "job.status == 'success'",
+      "terminalFailure": "job.status in ['failed', 'failure', 'canceled']",
+      "failureMessageFrom": "job.metadata.error",
+      "progressFrom": "job.progress",
+      "progressMax": 1
+    },
+    "outputs": {
+      "mesh": "job.metadata.assetIds.0"
+    }
+  },
+  "version": 1
+}

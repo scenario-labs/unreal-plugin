@@ -1,0 +1,102 @@
+{
+  "kind": "service",
+  "id": "scenario.canvas.seedance-2-5",
+  "label": "Seedance 2.5",
+  "category": "video-generator",
+  "capabilities": [
+    "txt2video",
+    "img2video"
+  ],
+  "pins": [
+    {
+      "id": "startImage",
+      "label": "Start frame",
+      "dataType": "image",
+      "semantic": "start_frame",
+      "apiKey": "image"
+    },
+    {
+      "id": "endImage",
+      "label": "End frame",
+      "dataType": "image",
+      "semantic": "end_frame",
+      "apiKey": "lastFrameImage"
+    }
+  ],
+  "auth": "scenario.canvas.account",
+  "provider": "scenario.canvas.cloud",
+  "paramShape": {
+    "maxPromptLength": 10000
+  },
+  "durations": [
+    "5",
+    "10",
+    "15"
+  ],
+  "aspectRatios": [
+    "16:9",
+    "9:16",
+    "1:1",
+    "4:3",
+    "3:4",
+    "21:9"
+  ],
+  "resolutions": [
+    "720p",
+    "480p",
+    "1080p"
+  ],
+  "params": [
+    {
+      "type": "toggle",
+      "key": "generateAudio",
+      "label": "Sound",
+      "default": true
+    }
+  ],
+  "mediaRequirements": {
+    "image": "scenario-blob:upload"
+  },
+  "outputMediaRequirements": {
+    "video": "scenario-asset:video"
+  },
+  "transport": {
+    "kind": "rest-poll",
+    "submit": {
+      "url": "https://api.cloud.scenario.com/v1/generate/custom/model_bytedance-seedance-2-5",
+      "method": "POST",
+      "headers": {
+        "Content-Type": "application/json"
+      },
+      "body": {
+        "prompt": "{{params.prompt}}",
+        "duration": "{{params.duration}}",
+        "aspectRatio": "{{params.aspectRatio}}",
+        "resolution": "{{params.resolution}}",
+        "generateAudio": "{{params.generateAudio}}",
+        "image": {
+          "$if": "{{inputs.image}}",
+          "value": "{{inputs.image}}"
+        },
+        "lastFrameImage": {
+          "$if": "{{inputs.lastFrameImage}}",
+          "value": "{{inputs.lastFrameImage}}"
+        }
+      }
+    },
+    "poll": {
+      "url": "https://api.cloud.scenario.com/v1/jobs/{{submit.job.jobId}}",
+      "intervalMs": 3000,
+      "timeoutMs": 3600000,
+      "terminalSuccess": "job.status == 'success'",
+      "terminalFailure": "job.status in ['failed', 'failure', 'canceled']",
+      "failureMessageFrom": "job.metadata.error",
+      "progressFrom": "job.progress",
+      "progressMax": 1
+    },
+    "outputs": {
+      "video": "job.metadata.assetIds.0"
+    }
+  },
+  "version": 1
+}

@@ -1,0 +1,72 @@
+[
+  {
+    "label": "ElevenLabs Music 2.5",
+    "category": "audio-generator",
+    "model": "model_elevenlabs-music-v2-5"
+  },
+  {
+    "label": "ElevenLabs Sound Effects 2",
+    "category": "audio-generator",
+    "model": "model_elevenlabs-sound-effects-v2"
+  },
+  {
+    "label": "Gemini 3.1",
+    "category": "image-generator",
+    "model": "model_google-gemini-3-1-flash"
+  },
+  {
+    "label": "Gemini Omni 1.1 Flash",
+    "category": "video-generator",
+    "model": "model_google-omni-1-1-flash"
+  },
+  {
+    "label": "GPT Image 2.5 Flare",
+    "category": "image-generator",
+    "model": "model_openai-gpt-image-2-5-flare"
+  },
+  {
+    "label": "GPT Image 2.5 Sunburst",
+    "category": "image-generator",
+    "model": "model_openai-gpt-image-2-5-sunburst"
+  },
+  {
+    "label": "Hunyuan 3D 3.1 Pro",
+    "category": "mesh-generator",
+    "model": "model_hunyuan-3d-pro-3-1-i23d"
+  },
+  {
+    "label": "Meshy 7.1",
+    "category": "mesh-generator",
+    "model": "model_meshy-7-1-txt23d"
+  },
+  {
+    "label": "P-Video 2 Pro",
+    "category": "video-generator",
+    "model": "model_pruna-p-video-2-pro"
+  },
+  {
+    "label": "Seedance 2.5",
+    "category": "video-generator",
+    "model": "model_bytedance-seedance-2-5"
+  },
+  {
+    "label": "Seedream 5.0 Pro",
+    "category": "image-generator",
+    "model": "model_bytedance-seedream-5-0-pro"
+  },
+  {
+    "label": "Scenario Skybox GPT",
+    "category": "image-generator",
+    "model": "model_scenario-skybox-gpt"
+  },
+  {
+    "label": "Tripo 3.1",
+    "category": "mesh-generator",
+    "model": "model_tripo-v3-1-image-to-3d"
+  },
+  {
+    "label": "Tripo P2",
+    "category": "mesh-generator",
+    "model": "model_tripo-p2-text-to-3d"
+  }
+]

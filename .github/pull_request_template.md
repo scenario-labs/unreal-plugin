@@ -1,8 +1,8 @@
 <!--
 The PR title becomes the squash commit header: type(scope): summary.
 Use an imperative summary, no trailing period, and at most 120 characters.
-Scopes: core, editor, ui, agent, lanes, docs, tools, tests, ci, deps,
-release, repo (see AGENTS.md).
+Scopes: core, editor, ui, agent, lanes, canvas, docs, tools, tests, ci,
+deps, release, repo (see AGENTS.md).
 Example: fix(editor): keep the selection after placing a material
 
 Keep one concern per PR and the description short. Tick only checks you did;

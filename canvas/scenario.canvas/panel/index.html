@@ -1,0 +1,77 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Scenario</title>
+<!-- The app's bridge (window.unrealcanvas): Unreal Canvas gives every new draft a copy. Keep it first. -->
+<script src="unrealcanvas-bridge.js"></script>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header id="top">
+  <div class="brand"><img src="../icon.svg" alt=""><span>Scenario</span></div>
+  <div id="account" hidden>
+    <button id="credits" type="button" class="chip" title="Credits left this period. Opens Scenario's plans page.">… CU</button>
+    <button id="menu-button" type="button" class="chip icon" aria-haspopup="true" aria-expanded="false" title="Account">⋯</button>
+  </div>
+</header>
+<div id="menu" class="menu" hidden>
+  <div id="who" class="muted"></div>
+  <label>Team <select id="team"></select></label>
+  <label>Project <select id="project"></select></label>
+  <button id="plans" type="button" class="link">Get more credits</button>
+  <button id="sign-out" type="button" class="link">Sign out</button>
+</div>
+
+<section id="signed-out" hidden>
+  <h1>Sign in to Scenario</h1>
+  <p class="muted">Browse your Scenario library, bring assets onto the canvas, send cards back to Scenario and see your credits.</p>
+  <button id="sign-in" type="button" class="primary">Sign in</button>
+  <div id="code-box" hidden>
+    <p>Enter this code on the Scenario page that opens in your browser:</p>
+    <div id="user-code" class="code"></div>
+    <button id="open-page" type="button" class="secondary">Open the sign-in page again</button>
+    <button id="cancel" type="button" class="link">Cancel</button>
+  </div>
+  <p class="muted small">Models in the Model menu use the Scenario sign-in in <b>Settings ▸ Model providers</b>. This panel signs in on its own.</p>
+</section>
+
+<section id="signed-in" hidden>
+  <nav class="tabs" role="tablist">
+    <button type="button" role="tab" data-tab="library" aria-selected="true">Library</button>
+    <button type="button" role="tab" data-tab="models" aria-selected="false">Models</button>
+  </nav>
+
+  <div id="tab-library" class="tab">
+    <form id="search-form" autocomplete="off">
+      <input id="search" type="search" placeholder="Search your Scenario library">
+    </form>
+    <div id="kinds" class="kinds">
+      <button type="button" data-kind="" class="on">All</button>
+      <button type="button" data-kind="image">Images</button>
+      <button type="button" data-kind="video">Video</button>
+      <button type="button" data-kind="3d">3D</button>
+      <button type="button" data-kind="audio">Audio</button>
+    </div>
+    <div id="grid" class="grid"></div>
+    <button id="more" type="button" class="secondary" hidden>Show more</button>
+    <div id="empty" class="muted" hidden>Nothing here yet.</div>
+    <footer class="actions">
+      <button id="add" type="button" class="primary" disabled>Add to canvas</button>
+      <button id="send" type="button" class="secondary" title="Upload the cards selected on the canvas to your Scenario library">Send selection to Scenario</button>
+    </footer>
+  </div>
+
+  <div id="tab-models" class="tab" hidden>
+    <p class="muted">Pick these in the <b>Model</b> menu of the toolshelf or of a generator card, under <b>Extension: Scenario</b>. Runs are billed to your current Scenario team.</p>
+    <div id="models"></div>
+    <button id="all-models" type="button" class="link">Browse every Scenario model</button>
+  </div>
+</section>
+
+<div id="status" role="status"></div>
+<script src="config.js"></script>
+<script src="scenario.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
