@@ -1,2 +1,7 @@
 # Batch files run by cmd.exe keep Windows line endings, in checkouts and in GitHub's source zips.
 *.bat text eol=crlf
+# The showcase's media (films, clips, pictures, sounds) live in Git LFS, so the
+# history keeps only small pointers. The Pages workflow fetches them.
+docs/media/outpost/*.mp4 filter=lfs diff=lfs merge=lfs -text
+docs/media/outpost/*.webp filter=lfs diff=lfs merge=lfs -text
+docs/media/outpost/*.m4a filter=lfs diff=lfs merge=lfs -text

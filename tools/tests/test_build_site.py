@@ -3,6 +3,7 @@
 import importlib.util
 import json
 import pathlib
+import re
 import sys
 import tempfile
 import unittest
@@ -150,11 +151,30 @@ class BuildTest(unittest.TestCase):
             index = (out / "index.html").read_text(encoding="utf-8")
             self.assertIn('<p class="eyebrow" id="download">Download 9.8.7</p>', index)
             self.assertIn('href="download/latest/UE5.8-Win64" aria-label="Download for Windows, Unreal 5.8">Unreal 5.8</a>', index)
-            # The handbook's introduction, then the downloads, then the install steps and the first section.
+            # The showcase's introduction, then the downloads, the steps, and the install steps before the last section.
             order = [index.index(text) for text in ('<p class="lead">Scenario for Unreal Engine brings', 'id="downloads"',
-                                                    '<h2 id="install">Install</h2>', '<h2 id="1-sign-in">')]
+                                                    '<h2 id="1-a-concept-from-the-blockout">', '<h2 id="install">Install</h2>',
+                                                    '<h2 id="read-on">')]
             self.assertEqual(order, sorted(order))
             self.assertEqual(json.loads((out / "download/latest.json").read_text())["version"], "9.8.7")
+
+    def test_the_handbook_has_its_own_page_and_old_links_reach_it(self):
+        with tempfile.TemporaryDirectory() as folder:
+            out = pathlib.Path(folder) / "site"
+            build_site.build(out, build_site.ROOT / "docs")
+            index = (out / "index.html").read_text(encoding="utf-8")
+            handbook = (out / "handbook.html").read_text(encoding="utf-8")
+            self.assertIn('<h2 id="1-sign-in">', handbook)
+            self.assertNotIn('id="downloads"', handbook)
+            # unreal.scenario.com/#1-sign-in, from before the showcase, goes on to the handbook; #install stays.
+            moved = json.loads(re.search(r"var moved = (\[.*?\])", index).group(1))
+            self.assertIn("1-sign-in", moved)
+            self.assertNotIn("install", moved)
+            self.assertIn('location.replace("handbook.html#"', index)
+            # Links between the pages follow the move, and the media are local.
+            self.assertIn('href="handbook.html"', index)
+            self.assertIn('src="media/outpost/film.mp4"', index)
+            self.assertTrue((out / "media" / "outpost" / "film.mp4").is_file())
 
 
 if __name__ == "__main__":

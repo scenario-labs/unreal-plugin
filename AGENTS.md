@@ -222,6 +222,9 @@ publish job refuses a release without all four (`release.py zip-names`).
   ([RELEASING.md](RELEASING.md)).
 - Keep doc edits in a feature PR to the prose the change makes wrong. Test
   runs, platforms and review notes belong in the PR body, not in docs.
+- The films, pictures and sounds of `docs/SHOWCASE.md` (the site's home page)
+  are Git LFS files in `docs/media/outpost/`; screenshots there show
+  `My Team / My Project` and no spend totals.
 
 ## Commits and pull requests
 
