@@ -161,6 +161,21 @@ class BuildTest(unittest.TestCase):
             self.assertEqual(order, sorted(order))
             self.assertEqual(json.loads((out / "download/latest.json").read_text())["version"], "9.8.7")
 
+    def test_link_previews_come_first_with_the_card(self):
+        with tempfile.TemporaryDirectory() as folder:
+            out = pathlib.Path(folder) / "site"
+            build_site.build(out, build_site.ROOT / "docs")
+            for page in ("index.html", "handbook.html"):
+                text = (out / page).read_text(encoding="utf-8")
+                tag = '<meta property="og:image" content="https://unreal.scenario.com/images/og.jpg">'
+                self.assertIn(tag, text)
+                # Before the inline style and within the first 16 KB, which Slack reads.
+                self.assertLess(text.index(tag), text.index("<style>"))
+                self.assertLess(len(text[:text.index('name="twitter:card"')].encode("utf-8")), 16 * 1024)
+            self.assertIn('<meta property="og:url" content="https://unreal.scenario.com/handbook.html">',
+                          (out / "handbook.html").read_text(encoding="utf-8"))
+            self.assertTrue((out / "images" / "og.jpg").is_file())
+
     def test_the_handbook_has_its_own_page_and_old_links_reach_it(self):
         with tempfile.TemporaryDirectory() as folder:
             out = pathlib.Path(folder) / "site"
