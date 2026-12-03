@@ -25,7 +25,7 @@ Shared accounts can use **Use an API key instead**. The key is checked with a fr
 
 ## 3. Generate
 
-<p><img src="images/studio-create.png" alt="The Create page with the Image lane and GPT Image 2.5 Flare" width="420"></p>
+<p><img src="media/outpost/panel-image.webp" alt="The Create page with the Image lane, GPT Image 2.5 Flare, a rover prompt and Generate at 12.75 CU" width="340"></p>
 
 1. In **Create**, keep the **Image** lane and its first recommended model.
 2. Type a prompt, for example `weathered bronze shield, front view, plain background`.

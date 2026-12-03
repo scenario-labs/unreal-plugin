@@ -4,7 +4,9 @@ Version 0.3.0 <!-- x-release-please-version -->
 
 Scenario for Unreal Engine brings every Scenario model into the Unreal Editor: images, video, 3D, materials, audio and skies. Each request is priced before you send it, and each result lands as a native Unreal asset, placed in your level in one undo step. Agents such as Claude Code, Codex or Cursor drive the same features through the plugin's local Scenario MCP server.
 
-New here? [Download and install](https://unreal.scenario.com/#install) the plugin, then the [quick start](QUICK_START.md) takes two minutes. [From a blockout to an outpost](SHOWCASE.md) shows every lane on one level.
+New here? [Download and install](https://unreal.scenario.com/#install) the plugin, then the [quick start](QUICK_START.md) takes two minutes.
+
+The examples in this handbook come from one level, Outpost Seven: the Third Person template's grey blocks turned into a Mars outpost, a game and a film, every result made in the Studio. [From a blockout to an outpost](SHOWCASE.md) follows it step by step.
 
 ## 1. Sign in
 
@@ -51,10 +53,14 @@ On macOS, Ctrl is Cmd.
 
 ## 3. Create
 
-<p><img src="images/studio-create.png" alt="The Create page: lanes, model, prompt, inputs, settings and the newest results" width="420"></p>
+<p><img src="media/outpost/panel-3d.webp" alt="The Create page on the 3D lane: Claude Opus 5.5 3D, the habitat prompt, Effort High, Unreal-ready on, a 250,000 triangle budget, the newest results and Generate at 300 CU" width="340"></p>
+
+The Create page as Outpost Seven's habitat was made: the 3D lane, Claude Opus 5.5 3D, the prompt, Unreal-ready on, and the price on **Generate**.
 
 1. **Lane.** Image, 3D, Material, Sky, Audio, Video or Restyle, and **Workflow** for workflows (see Workflows). Each lane has picks: recommended models that work well in Unreal.
 2. **Model.** **Change** lists the lane's recommended models and **Browse all models...**, which opens the model picker (Ctrl+M) with every Scenario model and your team's trained models. In the picker, filter by type and category, search, pin favorites to the top of the list, and turn on **Show older models** when you need one that Scenario has replaced.
+   <p><img src="media/outpost/panel-picker.webp" alt="The model picker filtered to 3D and searched for Opus: Scenario Opus Rigging and Claude Opus 5.5 3D with its description and price" width="560"></p>
+
    A trained model (a LoRA or a composition) runs on its base model: the picker and the model card say so ("LoRA via FLUX.1 Dev"). Settings show its **LoRA weight**, starting at its own, and its **Trigger words**, added before your prompt unless you turn them off. A trained model whose type no base model takes is dimmed in the picker, with the reason.
 3. **Prompt and settings.** The form is built from the model's own settings. Optional inputs are marked **Optional**. Settings that change the price say **Changes the price**. **N more settings** shows the rest. **Examples** fills the prompt with a starter prompt for the lane.
 4. **References.** Models that take images, meshes, audio or video show an **Inputs** section. Drop assets or files on an input, or click it:
@@ -83,6 +89,29 @@ The folder button above **Generate** shows where results go; click it to choose 
 | Sky | 360 sky, HDRI lighting | 360 sky (2:1 panorama) | A sky sphere, or an HDRI Backdrop for `.hdr` results (needs the HDRI Backdrop plugin) |
 | Restyle | | Restyled image of the active viewport | Like Image |
 
+### In Outpost Seven
+
+Each lane once, on the same level; the full story with every prompt is in [From a blockout to an outpost](SHOWCASE.md).
+
+| Lane | Result | Model, settings and price |
+|---|---|---|
+| Restyle | <img src="media/outpost/concept.webp" alt="The template's grey blocks restyled into a painted Mars outpost at dusk" width="240"> | GPT Image 2.5 Flare, the viewport captured as the reference: 13.75 CU |
+| Sky | <img src="media/outpost/sky-level.webp" alt="The template level under a dusk sky with red canyon cliffs" width="240"> | Scenario Skybox GPT, 3840 × 1920, High: 45.75 CU, on a sky sphere |
+| Material | <img src="media/outpost/level-materials.webp" alt="Regolith on the floor, sandstone on the walls and ramps, hull panels on the pillars" width="240"> | PATINA Material, 2048 × 2048, five maps: 62.75 CU, on the selected floor |
+| 3D, from text | <img src="media/outpost/habitat.webp" alt="A white habitat on struts with orange stripes, portholes, an airlock and a ramp" width="240"> | Claude Opus 5.5 3D, Effort High, Unreal-ready: 300 CU, 7.15 m long, in 17 parts |
+| Image | <img src="media/outpost/rover-concept.webp" alt="A six-wheeled rover concept on a grey background" width="240"> | GPT Image 2.5 Flare: 12.75 CU, a plain background for 3D |
+| 3D, from an image | <img src="media/outpost/rover.webp" alt="The rover by the landing pad" width="240"> | Claude Opus 5.5 3D from the rover picture: 400 CU |
+| Video | <img src="media/outpost/radar.webp" alt="A green radar sweep on a dark screen" width="240"> | P-Video 2 Pro, 5 s at 768p: 35 CU, on a Media Plate |
+| Audio | [wind](media/outpost/wind.m4a), [score](media/outpost/music.m4a), [pickup](media/outpost/chime.m4a) | Sonilo V1.1 SFX, 20 s: 8 CU; ElevenLabs Music v2.5: 30 CU; Sonilo, 2 s: 1 CU |
+
+### Which model
+
+The same habitat prompt with the 3D lane's three recommended models and Claude Opus 5.5 3D, each rendered in the same place at the same length. More in [From a blockout to an outpost](SHOWCASE.md#which-model).
+
+| Rodin Gen-2.5, 60 CU | Meshy 7.1, 120 CU | Tripo P2, 240 CU | Claude Opus 5.5 3D, 300 CU |
+|---|---|---|---|
+| <img src="media/outpost/hab-rodin.webp" alt="Rodin's habitat: a cylinder open at one end" width="170"> | <img src="media/outpost/hab-meshy.webp" alt="Meshy's habitat: a cylinder marked HAB-01 with an airlock and a ramp" width="170"> | <img src="media/outpost/hab-tripo.webp" alt="Tripo's habitat: a round pod on short legs" width="170"> | <img src="media/outpost/hab-opus.webp" alt="Claude Opus 5.5 3D's habitat with stripes, portholes, an airlock and a ramp" width="170"> |
+
 Notes:
 
 - Texture roles are set on import: sRGB is off for normal, roughness, metallic and height maps.
@@ -95,6 +124,8 @@ Notes:
 
 **Send to**, in a finished job's **...** menu or in the Library, starts a new request from its result. Nothing is sent until you press **Generate**.
 
+<p><img src="media/outpost/panel-result-menu.webp" alt="A result's menu in the Studio: Import only, Send to, Reuse settings, Details, Hide from list" width="300"></p>
+
 - Images: **Edit the image**, **Make 3D**, **Make a material**, **Animate**, **Upscale**, **Remove background**.
 - 3D: **Edit the mesh**, **Rig**, **Retexture**, **Remesh**.
 - Video: **Upscale**.
@@ -105,7 +136,7 @@ A bar at the bottom of the level viewport for fast requests without the Studio: 
 
 ## 6. Jobs and recovery
 
-<p><img src="images/studio-jobs.png" alt="The Jobs page: every request by day, with its state, price and actions" width="420"></p>
+<p><img src="media/outpost/panel-jobs.webp" alt="The Jobs page during Outpost Seven: each request with its model, prompt, state and price, and Show or Import and place" width="340"></p>
 
 Every request is written to the project's job list (`Saved/Scenario/`) before it is sent, so nothing is lost when the editor closes. On the next start, running jobs resume and partial downloads continue where they stopped.
 
@@ -161,14 +192,14 @@ None of them sends anything to Scenario until you press **Generate**.
 
 ## 10. Library
 
-<p><img src="images/studio-library.png" alt="The Library page: the Scenario project's assets, ready to import" width="420"></p>
+<p><img src="media/outpost/panel-library.webp" alt="The Library page: Outpost Seven's images, 3D models and videos in the Scenario project, ready to import" width="340"></p>
 
 - **On Scenario**: search your Scenario project's assets, made in Unreal or anywhere else, and filter them by type or **Not imported yet**. **Import** downloads an asset into Unreal with its provenance, free; the **...** menu also has **Import and place** and **Copy asset id**. **Send to > Use as reference in Create** adds it to the Create form without uploading it again.
 - **In this project**: every asset in this Unreal project that was generated with Scenario, with **Show**, **Reuse settings** and **Send to**.
 
 ## 11. Agents
 
-<p><img src="images/studio-agent.png" alt="The Agent page: the local Scenario MCP server, client setup, permissions and activity" width="420"></p>
+<p><img src="media/outpost/panel-agent.webp" alt="The Agent page: the local Scenario MCP server on, Set up for Claude Code, Codex, Cursor and Claude Desktop, permissions and activity" width="340"></p>
 
 The plugin runs a local Scenario MCP server inside the editor, on `http://127.0.0.1:9877/mcp`. Agents use it to read the level, price and run Scenario models, and land results. The **Agent** page has the server's on and off switch, a **Set up** button for Claude Code, Codex, Cursor and Claude Desktop, the permission switches and an activity log.
 
@@ -184,11 +215,17 @@ With **Change this project** on (Agent page, **Permissions**), an agent can lay 
 
 The kit saves the levels it creates and never saves your other levels. Films need the Sequencer Scripting and Movie Render Queue plugins.
 
+In Outpost Seven, `make_game` turned the dressed level into "Last Light at Outpost Seven": seven oxygen canisters to collect, the habitat's airlock as the goal, a timer, the Scenario score and a HUD. `make_film` and `render_film` made [its 30 s film](SHOWCASE.md#outpost-seven).
+
+| The game | The film |
+|---|---|
+| <img src="media/outpost/game.webp" alt="Play in the editor: the HUD reads Last Light at Outpost Seven, 0 of 7 oxygen canisters, and a timer" width="300"> | [<img src="media/outpost/film.webp" alt="A frame of the film: the habitat under the canyon at dusk" width="300">](SHOWCASE.md#outpost-seven) |
+
 Setup, tools and examples: [Scenario MCP guide](MCP_GUIDE.md). Python, Blueprints and the command line use the same features: see [Scripts and the command line](MCP_GUIDE.md#9-scripts-and-the-command-line).
 
 ## 12. Settings
 
-<p><img src="images/studio-settings.png" alt="The Settings page: output folder, import, spending and privacy options" width="420"></p>
+<p><img src="media/outpost/panel-settings.webp" alt="The Settings page: the account, the project's usage this month, output and import options" width="340"></p>
 
 The Studio's **Settings** page edits the most used ones under **Output**, **Import**, **Spending** and **Viewport and privacy**; **All settings** there opens Project Settings.
 
