@@ -195,4 +195,44 @@ A call through Epic's server:
 
 **Sizes.** Epic's `tools/list` is three tools, about 1.7 KB. `describe_toolset` for the Scenario toolset is about 11.6 KB (about 2,900 tokens), loaded only when the agent asks for it.
 
+## 9. Scripts and the command line
+
+The features agents use are also available to Python, Blueprints and the command line. Paid calls follow the same rules: a price quote first, then the call with that exact quote.
+
+**Python** (needs the Python Editor Script Plugin):
+
+```python
+import json, unreal
+
+lib = unreal.ScenarioScriptLibrary
+call = lib.start_action("list_models", json.dumps({"lane": "image"}), "my_script")
+# Poll from a tick or a later call; actions run on the editor's game thread.
+result = lib.get_call(call)
+if result.done:
+    print(result.ok, result.result_json)
+```
+
+`list_actions()` lists every action and `describe_action(name)` returns its input schema. Action names and arguments are the Scenario MCP tools in [Tools](#4-tools). Scripts may import, place and save, but they cannot call `execute_python`.
+
+**Blueprints**: the **Run Scenario Action** async node takes an action name and its arguments as JSON, and fires when the action finishes.
+
+**Command line** (build machines, batch jobs):
+
+```sh
+UnrealEditor-Cmd MyProject.uproject -run=ScenarioEditor.Scenario -Generate \
+  -Model=<model id> -Params='{"prompt":"mossy stone well"}' -MaxCU=20 \
+  -Destination=/Game/Scenario/Batch -Import -Save
+```
+
+`-MaxCU` is required: the run stops before sending if the quoted price is higher. `-Params=@file.json` reads the settings from a file. `-run=ScenarioEditor.Scenario -Action=<name> -Args=<json>` runs any single action. Each step prints one JSON line. Sign in once in the editor (or with an API key) before using it. On macOS, the first run asks for the "login" keychain password, since the keychain trusts only the editor that saved the sign-in: click **Always Allow** once. Build machines pass `-unattended`, which never shows that dialog, and set `SCENARIO_API_KEY` and `SCENARIO_API_SECRET`.
+
+**Environment variables**, set before the editor starts:
+
+| Variable | Effect |
+|---|---|
+| `SCENARIO_API_KEY`, `SCENARIO_API_SECRET` | Sign in with this API key, ahead of the saved sign-in; the editor works in the key's project |
+| `SCENARIO_NO_SPEND=1` | Prices only: every paid request is refused before it is sent, and the line under **Generate** reads "SCENARIO_NO_SPEND is set: prices only, nothing is sent." Cancelling a job still works |
+
+On macOS, an editor started from the Dock or Finder sees the variables set with `launchctl setenv`: check them with `launchctl getenv SCENARIO_API_KEY`, and clear them with `launchctl unsetenv` before restarting the editor.
+
 More: [Troubleshooting](TROUBLESHOOTING.md).

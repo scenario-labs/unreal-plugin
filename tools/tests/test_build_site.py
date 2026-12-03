@@ -88,7 +88,7 @@ class WriteDownloadTest(unittest.TestCase):
             for name in ZIPS_030[1:]:
                 self.assertIn(f'<code>{name}</code>', page)
             self.assertIn(f'<a href="{url(tag, "Scenario-0.3.0-UE5.7-Win64.zip")}">Windows, Unreal 5.7</a>', page)
-            self.assertIn('macOS, Unreal 5.6: no zip, <a href="../../#installer">use the installer</a>', page)
+            self.assertIn('macOS, Unreal 5.6: no zip yet, <a href="../../#install">see Install</a>', page)
             # And the address of each zip, as the index page links it.
             for zip_ in latest["assets"]:
                 redirect = (out / "download/latest" / f"UE{zip_['engine']}-{zip_['platform']}" / "index.html").read_text()
@@ -105,35 +105,55 @@ class WriteDownloadTest(unittest.TestCase):
 
 
 class InstallTest(unittest.TestCase):
-    def test_the_zips_first_and_the_installer_for_the_rest(self):
+    def test_the_zip_steps_then_the_installer_for_the_rest(self):
         section = build_site.install_html(build_site.latest_downloads(release("unreal-plugin-v0.3.0", *ZIPS_030)), RELEASES)
-        self.assertIn("<strong>Windows with Unreal 5.6, 5.7 or 5.8, and macOS with Unreal 5.8:</strong> the release zip", section)
-        self.assertIn('<a href="download/latest/UE5.6-Win64">Windows, Unreal 5.6</a>', section)
-        self.assertIn('macOS, Unreal 5.7: no zip, <a href="#installer">use the installer</a>', section)
-        self.assertIn('<p id="installer"><strong>macOS with Unreal 5.6 or 5.7:</strong> the installer', section)
+        self.assertIn('from <a href="#downloads">the list above</a>', section)
+        self.assertIn("<code>&lt;Project&gt;/Plugins/Scenario/Scenario.uplugin</code>", section)
+        self.assertIn('<p id="installer"><strong>macOS with Unreal 5.6 or 5.7:</strong> no zip yet.', section)
+        self.assertIn("it needs Xcode.", section)
+        self.assertNotIn("Visual Studio", section)
 
-    def test_every_zip_leaves_the_installer_for_other_versions(self):
+    def test_every_zip_needs_no_installer(self):
         names = [f"Scenario-0.3.0-UE{e}-{p}.zip" for e in build_site.SUPPORTED for p in ("Win64", "Mac")]
         section = build_site.install_html(build_site.latest_downloads(release("unreal-plugin-v0.3.0", *names)), RELEASES)
-        self.assertNotIn("no zip", section)
-        self.assertIn("<strong>Other Unreal versions, or from source:</strong> the installer", section)
+        self.assertNotIn('id="installer"', section)
 
-    def test_without_a_release_only_the_installer(self):
+    def test_without_a_release_the_releases_page(self):
         section = build_site.install_html(None, RELEASES)
-        self.assertNotIn('id="downloads"', section)
-        self.assertIn("<strong>Windows with Unreal 5.6, 5.7 or 5.8, and macOS with Unreal 5.6, 5.7 or 5.8:</strong> the installer", section)
+        self.assertIn(f'from the <a href="{RELEASES}">releases</a>', section)
+        self.assertIn("it needs Visual Studio on Windows and Xcode on macOS.", section)
+
+
+class PanelTest(unittest.TestCase):
+    def test_a_button_per_zip_by_system(self):
+        panel = build_site.panel_html(build_site.latest_downloads(release("unreal-plugin-v0.3.0", *ZIPS_030)), RELEASES)
+        self.assertIn('<section class="panel" id="downloads"', panel)
+        self.assertIn('<p class="eyebrow" id="download">Download 0.3.0</p>', panel)
+        windows = [f'<a class="button" href="download/latest/UE{e}-Win64" aria-label="Download for Windows, Unreal {e}">Unreal {e}</a>'
+                   for e in ("5.8", "5.7", "5.6")]
+        self.assertIn(f'<dt>Windows</dt><dd>{" ".join(windows)}</dd>', panel)
+        self.assertIn('<dt>macOS</dt><dd><a class="button" href="download/latest/UE5.8-Mac" aria-label="Download for macOS, Unreal 5.8">Unreal 5.8</a> '
+                      '<a class="panel-more" href="#installer">Unreal 5.6 and 5.7: no zip yet</a></dd>', panel)
+
+    def test_without_a_release_the_releases_page(self):
+        panel = build_site.panel_html(None, RELEASES)
+        self.assertIn(f'<a class="button" href="{RELEASES}">Releases on GitHub</a>', panel)
+        self.assertNotIn("download/latest", panel)
 
 
 @unittest.skipUnless(importlib.util.find_spec("markdown"), "needs the markdown package (the site job's uv run)")
 class BuildTest(unittest.TestCase):
-    def test_the_download_button_links_download_latest_with_the_release_version(self):
+    def test_the_panel_links_each_zip_of_the_release(self):
         with tempfile.TemporaryDirectory() as folder:
             out = pathlib.Path(folder) / "site"
             build_site.build(out, build_site.ROOT / "docs", release("v9.8.7", "Scenario-9.8.7-UE5.8-Mac.zip", "Scenario-9.8.7-UE5.8-Win64.zip"))
             index = (out / "index.html").read_text(encoding="utf-8")
-            self.assertIn('<a class="button" href="download/latest">Download 9.8.7</a>', index)
-            self.assertIn('<dt>Zips</dt><dd><a href="#downloads">Windows with Unreal 5.8, and macOS with Unreal 5.8</a></dd>', index)
-            self.assertIn('<a href="download/latest/UE5.8-Win64">Windows, Unreal 5.8</a>', index)
+            self.assertIn('<p class="eyebrow" id="download">Download 9.8.7</p>', index)
+            self.assertIn('href="download/latest/UE5.8-Win64" aria-label="Download for Windows, Unreal 5.8">Unreal 5.8</a>', index)
+            # The handbook's introduction, then the downloads, then the install steps and the first section.
+            order = [index.index(text) for text in ('<p class="lead">Scenario for Unreal Engine brings', 'id="downloads"',
+                                                    '<h2 id="install">Install</h2>', '<h2 id="1-sign-in">')]
+            self.assertEqual(order, sorted(order))
             self.assertEqual(json.loads((out / "download/latest.json").read_text())["version"], "9.8.7")
 
 
