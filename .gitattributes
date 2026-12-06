@@ -5,3 +5,5 @@
 docs/media/outpost/*.mp4 filter=lfs diff=lfs merge=lfs -text
 docs/media/outpost/*.webp filter=lfs diff=lfs merge=lfs -text
 docs/media/outpost/*.m4a filter=lfs diff=lfs merge=lfs -text
+docs/media/canvas/*.webp filter=lfs diff=lfs merge=lfs -text
+docs/media/canvas/*.ucpkg filter=lfs diff=lfs merge=lfs -text
