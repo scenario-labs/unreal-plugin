@@ -9,7 +9,7 @@ Pages (Markdown in docs/, or in --docs for a trial build):
   USER_GUIDE.md       -> handbook.html
   QUICK_START.md      -> quick-start.html
   MCP_GUIDE.md        -> agents.html
-  CANVAS.md           -> canvas.html           (Scenario in Unreal Canvas, its starter canvas and the extension)
+  CANVAS.md           -> canvas.html           (Scenario in Unreal Canvas and its starter canvas)
   TROUBLESHOOTING.md  -> troubleshooting.html
 
 Every page shares docs/site/template.html, with docs/site/site.css and the
