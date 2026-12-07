@@ -32,7 +32,9 @@ One scene, made with Scenario inside Unreal Canvas and built in Unreal Engine 5.
 
 ### Start from your scene
 
-Block the level out in grey, render the viewport from Unreal Canvas, and give that render to **GPT Image 2.6 Flare** with a prompt: the concept keeps your layout and your camera.
+Block the level out in grey and run **Viewport Render** from Unreal Canvas's toolshelf: the level's view comes back as a deck of passes. Give the render to **GPT Image 2.6 Flare** with a prompt, and the concept keeps your layout and your camera.
+
+<figure class="shot"><a href="media/canvas/viewport-render.webp"><img src="media/canvas/viewport-render.webp" alt="Unreal Canvas with a Viewport Render card of the grey Signal Pass level: the beauty render, depth, segmentation and edge passes" width="1600" height="900" loading="lazy"></a><figcaption>Viewport Render of the grey level, with its passes.</figcaption></figure>
 
 <figure class="shot"><a href="media/canvas/concept-from-viewport.webp"><img src="media/canvas/concept-from-viewport.webp" alt="Concept art of the relay station at dusk under an aurora, with the antenna tower, the snowcat and the courier robot walking toward the camera, its footprints in the snow" width="1672" height="941" loading="lazy"></a><figcaption>The concept, painted from the viewport render of the grey level.</figcaption></figure>
 
@@ -58,12 +60,14 @@ Open a result in the viewer to orbit it, lit. Then **Export ▸ Import to Conten
 
 ### Describe the surface
 
-Switch the model to **PATINA Material** and describe a surface: it comes back as a seamless tile. Signal Pass got fresh snow for the ground and weathered, red-painted steel for the station.
+Switch the model to **PATINA Material** and describe a surface: it comes back as a seamless tile. Signal Pass got fresh, wind-rippled snow for its ground; weathered steel is another surface from the same model.
 
 <div class="grid grid-2">
 <figure><a href="media/canvas/patina-snow.webp"><img src="media/canvas/patina-snow.webp" alt="Fresh powder snow with wind ripples, tiled: the texture as returned and its base colour side by side" width="1600" height="900" loading="lazy"></a><figcaption>Snow, PATINA Material, tiled.</figcaption></figure>
 <figure><a href="media/canvas/patina-steel.webp"><img src="media/canvas/patina-steel.webp" alt="Weathered red-painted corrugated steel with chipped paint, tiled: the texture as returned and its base colour side by side" width="1600" height="900" loading="lazy"></a><figcaption>Weathered steel, PATINA Material, tiled.</figcaption></figure>
 </div>
+
+<figure class="shot"><a href="media/canvas/snow-in-level.webp"><img src="media/canvas/snow-in-level.webp" alt="Close render in Unreal Engine of the snow at the foot of the relay station's steps, under the warm windows" width="1600" height="900" loading="lazy"></a><figcaption>The PATINA snow on the ground of the level, at the station steps.</figcaption></figure>
 
 ### A sky from one prompt
 
