@@ -1,93 +1,82 @@
 # Scenario in Unreal Canvas
 
-Unreal Canvas, the creative space that comes with Unreal Engine 5.9, has Scenario built in. Sign in with your Scenario account to make concept art, 3D models, rigged characters, video and voices next to your project, then bring them into Unreal in one click.
+Unreal Canvas, the creative space that comes with Unreal Engine 5.9, has Scenario built in. Sign in with your Scenario account and every Scenario model is on your canvas: concept art, props and characters in 3D, rigs and motion, surfaces, skies, video and sound, ready to go into your Unreal project with one click.
 
-<p class="cta"><a class="button" href="media/canvas/desert-outpost.ucpkg">Download the starter canvas</a> <a class="button-quiet" href="#sign-in">Sign in to Scenario</a></p>
+<p class="cta"><a class="button" href="#sign-in">Sign in to Scenario</a> <a class="button-quiet" href="#signal-pass">See Signal Pass</a></p>
 
-<figure class="shot">
-<video src="media/canvas/film.mp4" poster="media/canvas/film.webp" controls preload="metadata" playsinline width="1920" height="1080" aria-label="Desert Outpost in 40 seconds: one idea becomes art direction, key art, a poster, a hero and a prop in 3D, a rig and a walk, a trailer and a voice, then the sentinel walks out of the outpost in Unreal"></video>
-<figcaption>Desert Outpost in 40 seconds: one idea, every step on one canvas, and the sentinel walking in Unreal. It all starts from <a href="#the-starter-canvas-desert-outpost">the starter canvas</a>.</figcaption>
-</figure>
+<figure class="shot"><a href="media/canvas/signal-pass.webp"><img src="media/canvas/signal-pass.webp" alt="Concept art of Signal Pass: a snowbound relay station on a mountain pass at dusk, warm windows, a lattice antenna tower with red beacons, a red tracked snowcat and a faint aurora over the ridge" width="1672" height="941"></a><figcaption>Signal Pass, the scene of this page, as it started: one concept image made in Unreal Canvas.</figcaption></figure>
 
 ## Sign in
 
 1. In Unreal Canvas, open **Settings** (the gear, top right) **▸ Providers ▸ Add provider ▸ Scenario**.
 2. Keep **Scenario account** and press **Sign in**. Your browser opens Scenario's sign-in page; approve, and you're in. No API key to paste.
 
-Every Scenario model is now one click away, and everything you make lands in your Scenario library too.
+The Scenario models that come with Unreal Canvas are ready at once. **Browse models…**, under the gear of any **Model** menu, opens Scenario's whole catalog for that kind of output: search, press **Add**, and the model is in the menu.
 
-## The starter canvas: Desert Outpost
+## Connect your editor
 
-A ready-made canvas that turns one sentence into a small game world: art direction, key art, a hero character modeled and rigged, a prop, a trailer and a voice line, with every kind of Scenario model in Unreal Canvas. It ends with the character and the prop in Unreal.
+With your project open in Unreal Engine 5.9, the **Connect** menu in Unreal Canvas's top bar finds the running editor: pick it, and renders, imports and the viewport go to your project.
 
-<figure class="shot"><a href="media/canvas/graph.webp"><img src="media/canvas/graph.webp" alt="The Desert Outpost canvas after a run: boxes for the idea, art direction, key art, hero, prop, trailer and voice, each showing its result" width="1240" height="500"></a><figcaption>The canvas after a run. Each box is one step; the yellow cards are the prompts you rewrite.</figcaption></figure>
+<figure class="shot"><a href="media/canvas/connect.webp"><img src="media/canvas/connect.webp" alt="Unreal Canvas with the Signal Pass concept on the canvas and the Connect menu open: the SignalPass editor is running and connected, and every Unreal card works" width="1920" height="1080" loading="lazy"></a><figcaption>The Connect menu, with the Signal Pass project's editor picked.</figcaption></figure>
 
-| Step | Kind | Scenario model | Price |
-| --- | --- | --- | --- |
-| Art direction: the idea becomes a concept-art prompt | Text | Claude Haiku 4.5 | 0.75 CU |
-| Key art | Image | Nanobanana Pro, 1K, 16:9 | 24 CU |
-| Poster | Upscale | Magnific Upscaler Creative, 2× | 30 CU |
-| Hero concept, from the key art | Image | Nanobanana Pro, 1K | 25 CU |
-| Hero 3D | 3D | Tripo 3.1 | 45 CU |
-| Hero rigged | Rigging | Rodin Hyper3D Rigging | 60 CU |
-| Prop concept, from the key art | Image | Nanobanana Pro, 1K | 25 CU |
-| Prop 3D | 3D | Tripo P2 | 220 CU |
-| Trailer, from the key art | Video | Seedance 2.5, 720p, 5 s, with sound | 232 CU |
-| The sentinel's voice | Voice | Seed Audio 1.0 | 5 CU |
+## Signal Pass
 
-Steps run side by side as soon as what they need is ready: the whole world is done in a few minutes, for about 670 Scenario credits (CU).
+One scene, made with Scenario inside Unreal Canvas and built in Unreal Engine 5.9: a snowbound relay station on a mountain pass at dusk, an aurora over the ridge, a red tracked snowcat, and a courier robot walking the last stretch up to the antenna tower. Each step below is a Scenario model run from Unreal Canvas, and each result went into the level with **Import to Content Browser**.
 
-<figure class="shot"><a href="media/canvas/key-art.webp"><img src="media/canvas/key-art.webp" alt="Painted key art: a desert trading outpost of wooden buildings in a red-rock canyon at dusk, covered wagons, a small rust-orange robot sentinel and a sign reading Desert Sky Traders" width="1600" height="894" loading="lazy"></a><figcaption>The poster: the key art Nanobanana Pro drew from Claude's prompt, upscaled 2× by Magnific.</figcaption></figure>
+### Start from a concept
 
-<figure class="shot">
-<video src="media/canvas/trailer.mp4" poster="media/canvas/trailer.webp" autoplay muted loop playsinline preload="metadata" width="1284" height="716" aria-label="A stylized desert trading outpost at dusk: the camera pushes in and a small rust-orange robot sentinel waves"></video>
-<figcaption>The trailer: Seedance 2.5 brings the key art to life, sound included.</figcaption>
-</figure>
-
-The hero and the prop take the key art as their reference picture, so they keep its style:
+Type the scene in the prompt bar, pick **GPT Image 2.6 Flare** in the **Model** menu, and generate: the concept above came back in about twenty seconds, as a card on the canvas. The same way, two more pictures set the hero and the vehicle, each on a plain background, ready to turn into 3D.
 
 <div class="grid grid-2">
-<figure><a href="media/canvas/hero-concept.webp"><img src="media/canvas/hero-concept.webp" alt="The robot sentinel alone, full body, arms out in a T-pose, on a plain grey background" width="640" height="640" loading="lazy"></a><figcaption>Hero concept, posed for 3D and rigging.</figcaption></figure>
-<figure><a href="media/canvas/prop-concept.webp"><img src="media/canvas/prop-concept.webp" alt="A weathered wooden supply crate and a water barrel under a hanging lantern on a post, on a plain grey background" width="640" height="640" loading="lazy"></a><figcaption>Prop concept: a supply crate, a barrel and a lantern.</figcaption></figure>
+<figure><a href="media/canvas/courier.webp"><img src="media/canvas/courier.webp" alt="The courier robot: a compact bipedal robot in snow-dusted orange and white armour with a cargo pod on its back, standing, on a plain grey background" width="800" height="1200" loading="lazy"></a><figcaption>The courier robot, GPT Image 2.6 Flare.</figcaption></figure>
+<figure><a href="media/canvas/snowcat.webp"><img src="media/canvas/snowcat.webp" alt="A red tracked snowcat with a front blade, on a plain grey background" width="1200" height="800" loading="lazy"></a><figcaption>The snowcat, GPT Image 2.6 Flare.</figcaption></figure>
 </div>
 
-<figure class="shot"><a href="media/canvas/hero.webp"><img src="media/canvas/hero.webp" alt="The hero step on the canvas: the prompt, the concept picture, the Tripo 3.1 model and the rigged model with its skeleton" width="904" height="380" loading="lazy"></a><figcaption>The hero, from concept to 3D model to rig.</figcaption></figure>
+### From a picture to a prop
 
-<div class="sounds">
-<p><strong>Voice</strong>: Seed Audio reads the sentinel's line, in a voice matched to the hero concept. "Welcome to the outpost, traveler. The water is cold, the lantern is lit, and the road ahead is long."</p>
-<audio controls preload="none" src="media/canvas/voice.m4a"></audio>
+Select a picture's card, set the output to **Mesh**, pick a model and generate. The courier went through three of Scenario's newest image-to-3D models from the same picture: **Tripo H3.5**, **Meshy 7.5** and **Hy3D 3.6 Pro**, a few minutes each, side by side on the canvas. Open a result in the viewer to orbit it, lit.
+
+<figure class="shot"><a href="media/canvas/courier-viewer.webp"><img src="media/canvas/courier-viewer.webp" alt="Unreal Canvas's viewer showing the courier robot in 3D, made by Tripo H3.5 from the courier picture, beside the canvas with the concept, the robot and the snowcat cards" width="1920" height="1080" loading="lazy"></a><figcaption>The Tripo H3.5 courier in the viewer.</figcaption></figure>
+
+In the viewer, **Export ▸ Import to Content Browser** asks for a folder and a name, and the model lands in your project: a Static Mesh with Nanite on, its color, normal and ORM textures, and a material instance.
+
+<figure class="shot"><a href="media/canvas/import-dialog.webp"><img src="media/canvas/import-dialog.webp" alt="The Import to Content Browser dialog over the viewer: folder /Game/SignalPass/Meshes and the name SM_Courier_TripoH35" width="1920" height="1080" loading="lazy"></a><figcaption>Import to Content Browser, straight into the Signal Pass project.</figcaption></figure>
+
+### Describe the surface
+
+Switch the model to **PATINA Material** and describe a surface: it comes back as a seamless tile. Signal Pass got trodden snow for the ground and weathered steel for the station and the tower.
+
+<div class="grid grid-2">
+<figure><a href="media/canvas/mat-snow.webp"><img src="media/canvas/mat-snow.webp" alt="A seamless tile of snow with footprints" width="640" height="640" loading="lazy"></a><figcaption>Snow, PATINA Material.</figcaption></figure>
+<figure><a href="media/canvas/mat-steel.webp"><img src="media/canvas/mat-steel.webp" alt="A seamless tile of corrugated steel panels with rust streaks and a dusting of snow" width="640" height="640" loading="lazy"></a><figcaption>Weathered steel, PATINA Material.</figcaption></figure>
 </div>
 
-### Run it
+### A sky from one prompt
 
-1. **[Download the starter canvas](media/canvas/desert-outpost.ucpkg)** (a 7 KB `.ucpkg` file).
-2. In Unreal Canvas, click the folder icon next to **CANVAS** in the top bar, then **New / Open ▸ Open canvas file…**, and pick the file. It opens with a **Start here** note and the **Desert Outpost** card.
-3. [Sign in to Scenario](#sign-in) if you have not yet.
-4. Press **Run** on the **Desert Outpost** card.
+**Scenario Skybox GPT** takes a prompt, and the concept image as a style reference, and returns a 360° panorama. Imported into the level as the sky, it relights the whole scene at dusk.
 
-Then make it yours: rewrite the **Idea**, swap any model from the **Model** menu, add steps, and run again. The whole pipeline lives on one canvas, right next to your project.
+<figure class="shot"><a href="media/canvas/sky.webp"><img src="media/canvas/sky.webp" alt="A 360 degree panorama of a mountain pass at dusk: snowy ridges all around, a deep blue sky turning orange on the horizon and a faint aurora" width="1600" height="800" loading="lazy"></a><figcaption>The dusk panorama, Scenario Skybox GPT.</figcaption></figure>
 
-## Into Unreal
+### Rig it, move it
 
-Open a result and press **Import to Content Browser**: a 3D model comes in as a Static Mesh with its material and textures, a rigged character as a Skeletal Mesh with its skeleton and physics asset, a picture as a texture.
+The courier's 3D model gets a skeleton and a walk from Scenario's rigging and motion models, and comes into Unreal as a Skeletal Mesh with its animation: in Sequencer, it walks up the pass to the tower.
 
-<figure class="shot">
-<video src="media/canvas/walk.mp4" poster="media/canvas/walk.webp" autoplay muted loop playsinline preload="metadata" width="1920" height="1080" aria-label="The robot sentinel walks out of the desert outpost toward the camera, past the crate and the lantern"></video>
-<figcaption>Give it a walk cycle with Tripo Rigging and the sentinel walks out of the outpost, in your level.</figcaption>
-</figure>
+### One blockout, every look
 
-<figure class="shot"><a href="media/canvas/unreal.webp"><img src="media/canvas/unreal.webp" alt="The Unreal Editor's level viewport: the robot sentinel and the supply crate on sand in front of a carved desert shrine, a cactus on the right" width="1600" height="859" loading="lazy"></a><figcaption>The sentinel and the supply crate from the starter canvas in a level, with a shrine and cacti made earlier with Scenario.</figcaption></figure>
+Unreal Canvas renders a camera move of your level, then **Seedance 2.5** turns that render into a finished shot, in as many looks as you want, all following the same blockout.
 
-<figure class="shot"><a href="media/canvas/unreal-assets.webp"><img src="media/canvas/unreal-assets.webp" alt="The Content Browser open on the Outpost folder: SK_Sentinel as a Skeletal Mesh, its skeleton, physics asset, material and textures, and the supply crate's folder" width="1600" height="859" loading="lazy"></a><figcaption>What the import brings in: the sentinel as a Skeletal Mesh, with its skeleton, physics asset, material and textures.</figcaption></figure>
+### Score it in place
+
+**ElevenLabs Sound Effects v3** adds the wind on the pass and the courier's servo steps, right on the canvas.
 
 ## Every Scenario model
 
 - The **Model** menu of the prompt bar, and of every card, lists the Scenario models that come with Unreal Canvas.
-- **Browse models…**, under the gear of that menu, opens Scenario's whole catalog, always up to date: image, video, 3D, rigging and audio. Pick one to add it to the menu.
+- **Browse models…**, under the gear of that menu, opens Scenario's whole catalog for images, video, 3D and audio, always up to date. Pick one to add it to the menu.
 
 ## Your Scenario library
 
-In **Library** (left rail), set the location menu to **Scenario**: your Scenario assets, newest first, with the credits you have left and a project picker. Drag a tile onto the canvas, or double-click it, to use it.
+In **Library** (left rail), set the location menu to **Scenario**: your Scenario assets, newest first. Drag a tile onto the canvas, or double-click it, to use it.
 
 ## Help
 

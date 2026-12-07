@@ -84,7 +84,7 @@ The guide is online at [unreal.scenario.com](https://unreal.scenario.com).
 - [Quick start](docs/QUICK_START.md): a first asset in your level in two minutes.
 - [Handbook](docs/USER_GUIDE.md): the full manual: sign-in, lanes, jobs and recovery, imports, settings.
 - [Scenario MCP guide](docs/MCP_GUIDE.md): connect an agent, permissions, tools, scripts and the command line.
-- [Unreal Canvas](docs/CANVAS.md): Scenario in Unreal Canvas (Unreal Engine 5.9) and its Desert Outpost starter canvas, from an idea to a rigged character in Unreal.
+- [Unreal Canvas](docs/CANVAS.md): Scenario in Unreal Canvas (Unreal Engine 5.9), shown on Signal Pass, a scene made from one concept image to a level in Unreal.
 - [Troubleshooting](docs/TROUBLESHOOTING.md)
 - [Privacy](docs/PRIVACY.md): what is sent, stored and kept local.
 - [Architecture](docs/ARCHITECTURE.md): for contributors.
