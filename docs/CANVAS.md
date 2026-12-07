@@ -5,18 +5,16 @@ Unreal Canvas, the creative space that comes with Unreal Engine 5.9, has Scenari
 <p class="cta"><a class="button" href="media/canvas/desert-outpost.ucpkg">Download the starter canvas</a> <a class="button-quiet" href="#sign-in">Sign in to Scenario</a></p>
 
 <figure class="shot">
-<video src="media/canvas/trailer.mp4" poster="media/canvas/trailer.webp" autoplay muted loop playsinline preload="metadata" width="1284" height="716" aria-label="A stylized desert trading outpost at dusk: the camera pushes in and a small rust-orange robot sentinel waves"></video>
-<figcaption>A shot from the trailer of <a href="#the-starter-canvas-desert-outpost">the starter canvas</a>: its key art brought to life by Seedance 2.5, sound included. Every picture, model and sound on this page comes from one run of that canvas.</figcaption>
+<video src="media/canvas/film.mp4" poster="media/canvas/film.webp" controls preload="metadata" playsinline width="1920" height="1080" aria-label="Desert Outpost in 40 seconds: one idea becomes art direction, key art, a poster, a hero and a prop in 3D, a rig and a walk, a trailer and a voice, then the sentinel walks out of the outpost in Unreal"></video>
+<figcaption>Desert Outpost in 40 seconds: one idea, every step on one canvas, and the sentinel walking in Unreal. It all starts from <a href="#the-starter-canvas-desert-outpost">the starter canvas</a>.</figcaption>
 </figure>
-
-This page needs Unreal Canvas 1.2 or later.
 
 ## Sign in
 
 1. In Unreal Canvas, open **Settings** (the gear, top right) **▸ Providers ▸ Add provider ▸ Scenario**.
-2. Keep **Scenario account** and press **Sign in**. Your browser opens Scenario's sign-in page; approve, and come back. There is no API key to paste.
+2. Keep **Scenario account** and press **Sign in**. Your browser opens Scenario's sign-in page; approve, and you're in. No API key to paste.
 
-Every run spends your Scenario credits. It is billed to your current Scenario team, the one selected on [app.scenario.com](https://app.scenario.com), and lands in that team's default project.
+Every Scenario model is now one click away, and everything you make lands in your Scenario library too.
 
 ## The starter canvas: Desert Outpost
 
@@ -37,9 +35,14 @@ A ready-made canvas that turns one sentence into a small game world: art directi
 | Trailer, from the key art | Video | Seedance 2.5, 720p, 5 s, with sound | 232 CU |
 | The sentinel's voice | Voice | Seed Audio 1.0 | 5 CU |
 
-A full run costs about 670 Scenario credits (CU) at these prices, mostly for the prop's 3D model and the trailer. Steps run side by side as soon as what they need is ready, and the whole canvas takes a few minutes.
+Steps run side by side as soon as what they need is ready: the whole world is done in a few minutes, for about 670 Scenario credits (CU).
 
 <figure class="shot"><a href="media/canvas/key-art.webp"><img src="media/canvas/key-art.webp" alt="Painted key art: a desert trading outpost of wooden buildings in a red-rock canyon at dusk, covered wagons, a small rust-orange robot sentinel and a sign reading Desert Sky Traders" width="1600" height="894" loading="lazy"></a><figcaption>The poster: the key art Nanobanana Pro drew from Claude's prompt, upscaled 2× by Magnific.</figcaption></figure>
+
+<figure class="shot">
+<video src="media/canvas/trailer.mp4" poster="media/canvas/trailer.webp" autoplay muted loop playsinline preload="metadata" width="1284" height="716" aria-label="A stylized desert trading outpost at dusk: the camera pushes in and a small rust-orange robot sentinel waves"></video>
+<figcaption>The trailer: Seedance 2.5 brings the key art to life, sound included.</figcaption>
+</figure>
 
 The hero and the prop take the key art as their reference picture, so they keep its style:
 
@@ -62,11 +65,16 @@ The hero and the prop take the key art as their reference picture, so they keep 
 3. [Sign in to Scenario](#sign-in) if you have not yet.
 4. Press **Run** on the **Desert Outpost** card.
 
-Rewrite the **Idea**, or any prompt, to make your own world. **Run** on the card redoes every step and keeps the previous result next to the new one; to redo a single step, open the card and run just that step.
+Then make it yours: rewrite the **Idea**, swap any model from the **Model** menu, add steps, and run again. The whole pipeline lives on one canvas, right next to your project.
 
 ## Into Unreal
 
 Open a result and press **Import to Content Browser**: a 3D model comes in as a Static Mesh with its material and textures, a rigged character as a Skeletal Mesh with its skeleton and physics asset, a picture as a texture.
+
+<figure class="shot">
+<video src="media/canvas/walk.mp4" poster="media/canvas/walk.webp" autoplay muted loop playsinline preload="metadata" width="1920" height="1080" aria-label="The robot sentinel walks out of the desert outpost toward the camera, past the crate and the lantern"></video>
+<figcaption>Give it a walk cycle with Tripo Rigging and the sentinel walks out of the outpost, in your level.</figcaption>
+</figure>
 
 <figure class="shot"><a href="media/canvas/unreal.webp"><img src="media/canvas/unreal.webp" alt="The Unreal Editor's level viewport: the robot sentinel and the supply crate on sand in front of a carved desert shrine, a cactus on the right" width="1600" height="859" loading="lazy"></a><figcaption>The sentinel and the supply crate from the starter canvas in a level, with a shrine and cacti made earlier with Scenario.</figcaption></figure>
 
@@ -81,10 +89,6 @@ Open a result and press **Import to Content Browser**: a 3D model comes in as a 
 
 In **Library** (left rail), set the location menu to **Scenario**: your Scenario assets, newest first, with the credits you have left and a project picker. Drag a tile onto the canvas, or double-click it, to use it.
 
-## Questions
+## Help
 
-**Which team and project does a run bill?** Your current Scenario team, in its default project, whichever project the Library shows.
-
-**Can I use an API key instead?** Yes: in **Add provider ▸ Scenario**, set **Connection** to **Scenario API id:secret**.
-
-**Where do I get help?** [help.scenario.com](https://help.scenario.com).
+Questions, ideas or something to show us: [help.scenario.com](https://help.scenario.com).
