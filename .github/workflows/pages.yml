@@ -84,7 +84,7 @@ jobs:
             grep -q "HTTP 404" "$RUNNER_TEMP/release.err" || { cat "$RUNNER_TEMP/release.err" >&2; exit 1; }
             echo '{}' > "$RUNNER_TEMP/release.json"
           fi
-      - uses: astral-sh/setup-uv@1db35dd8eee11c5894872e0b383ae6c406cf738d # v10.4.0
+      - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
       - name: Build the site
         run: uv run --no-project --with markdown==3.10.3 python tools/build_site.py --output "$RUNNER_TEMP/site" --release "$RUNNER_TEMP/release.json"
       # The site's media are Git LFS files: a pointer left in media/ would be
