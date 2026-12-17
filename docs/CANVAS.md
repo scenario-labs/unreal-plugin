@@ -2,25 +2,53 @@
 
 Unreal Canvas, the creative space that comes with Unreal Engine 5.9, has Scenario built in. Sign in with your Scenario account and every Scenario model is on your canvas: concept art, props and characters in 3D, rigs and motion, surfaces, skies, video and sound, ready to go into your Unreal project with one click.
 
-<p class="cta"><a class="button" href="#sign-in">Sign in to Scenario</a> <a class="button-quiet" href="#signal-pass">See how Signal Pass was made</a></p>
+<p class="cta"><a class="button" href="#install-unreal-canvas">Get started</a> <a class="button-quiet" href="#signal-pass">See how Signal Pass was made</a></p>
 
 <figure class="shot">
 <video src="media/canvas/film.mp4" poster="media/canvas/film.webp" controls preload="metadata" playsinline width="1280" height="720" aria-label="Scenario in Unreal Canvas: the Signal Pass film, from a grey blockout to a lit snowbound relay station at dusk where a courier robot walks to the antenna tower"></video>
 <figcaption>Signal Pass: a snowbound relay station on a mountain pass at dusk, made with Scenario inside Unreal Canvas and built in Unreal Engine 5.9.</figcaption>
 </figure>
 
-## Sign in
+## Install Unreal Canvas
 
-Scenario signs you in with your Scenario account (OAuth), no API key. **It needs Unreal Canvas 1.3.0 or later.**
+Unreal Canvas is an experimental plugin of Unreal Engine 5.9 and later, on Windows, macOS (Apple silicon) and Linux. Epic's [Getting Started with Unreal Canvas](https://dev.epicgames.com/documentation/unreal-engine/getting-started-with-unreal-canvas-in-unreal-engine) lists its requirements and covers the setup in full.
 
-1. In Unreal Canvas, open **Settings** (the gear, top right) **▸ Providers ▸ Add provider ▸ Scenario**.
-2. Keep **Scenario account** and press **Sign in**. Your browser opens Scenario's sign-in page; approve, and you're in.
+1. In the Unreal Editor, open **Edit ▸ Plugins**, search for **Unreal Canvas Bridge**, turn it on and restart the editor.
+2. Open **Tools ▸ Unreal Canvas** and press **Install Unreal Canvas**.
+3. When the editor offers a newer Unreal Canvas, choose **Download and update**.
 
-The Scenario models that come with Unreal Canvas are ready at once. **Browse models…**, under the gear of any **Model** menu, opens Scenario's whole catalog for that kind of output: search, press **Add**, and the model is in the menu.
+## Add Scenario
 
-<figure class="shot"><a href="media/canvas/browse-models.webp"><img src="media/canvas/browse-models.webp" alt="The Browse mesh generation models dialog, from Scenario, searched for Hy3D 3.6: Hy3D 3.6 Pro (Multiview) with an Add button and Hy3D 3.6 Pro already added" width="730" height="330" loading="lazy"></a><figcaption>Browse models, with Scenario's live catalog.</figcaption></figure>
+Scenario signs you in with your Scenario account (OAuth): no API key to create, copy or paste. **It needs Unreal Canvas 1.3.0 or later.**
 
-## Connect your editor
+1. Press **Add provider** in the prompt bar, or open **Settings** (the gear, top right) **▸ Providers ▸ Add provider**, and pick **Scenario**: image, video, audio, 3D and text.
+2. Keep **Scenario account** and press **Sign in**. Your browser opens Scenario's sign-in page; approve, and Scenario's models are on your canvas.
+
+<div class="grid grid-3">
+<figure><a href="media/canvas/add-provider.webp"><img src="media/canvas/add-provider.webp" alt="Unreal Canvas's Choose a model provider dialog: fal.ai, Google AI (Gemini), Luma Agents, Scenario for image, video, audio, 3D and text, TopView and World Labs, then ComfyUI on your own server" width="520" height="720" loading="lazy"></a><figcaption>Add provider: pick Scenario.</figcaption></figure>
+<figure><a href="media/canvas/sign-in.webp"><img src="media/canvas/sign-in.webp" alt="Connect Scenario, with the Scenario account connection: Sign in with your Scenario account opens Scenario's sign-in page in your browser, no API key needed" width="520" height="720" loading="lazy"></a><figcaption>Sign in with your Scenario account.</figcaption></figure>
+<figure><a href="media/canvas/connected.webp"><img src="media/canvas/connected.webp" alt="Scenario is connected: signed in to Scenario, its image, video, audio, 3D and text models are available for use" width="520" height="720" loading="lazy"></a><figcaption>Connected: Scenario's models are ready.</figcaption></figure>
+</div>
+
+## Use Scenario in Unreal Canvas
+
+### Every Scenario model
+
+Pick an output in the prompt bar (image, video, audio, mesh and more) and its **Model** menu lists Scenario's models for it: GPT Image, Gemini, FLUX, Seedance, Kling, Runway, Tripo, Meshy, Rodin, Hy3D, ElevenLabs and many more, all through your Scenario account.
+
+<figure class="shot"><a href="media/canvas/models.webp"><img src="media/canvas/models.webp" alt="Four Model menus of Unreal Canvas's prompt bar, for image, video, mesh and audio models, every model from Scenario: GPT Image, Gemini, FLUX, Seedance, Kling, Runway, Tripo, Meshy, Rodin, Hy3D, ElevenLabs and more" width="1395" height="532" loading="lazy"></a><figcaption>The Model menu for images, video, 3D and audio: every model comes from Scenario.</figcaption></figure>
+
+**Browse models…**, under the gear of a **Model** menu, opens Scenario's whole catalog for that output: search, press **Add**, and the model is in the menu.
+
+<figure class="shot"><a href="media/canvas/browse-models.webp"><img src="media/canvas/browse-models.webp" alt="The Browse image generation models dialog, from Scenario: GPT Image 2, Gemini 3.1, Gemini 3.0 Pro, Seedream 4.5, Seedream 5.0 Pro and Gemini 3.1 Lite, each with Add or Remove" width="720" height="640" loading="lazy"></a><figcaption>Browse models, from Scenario's live catalog.</figcaption></figure>
+
+### Your team and project
+
+In **Library** (left rail), set the location to **Scenario**. The **Project** menu lists your Scenario teams and their projects: pick one, and new Scenario runs go to that project. The Library shows its images, videos, 3D models and sounds, newest first; drag one onto the canvas to use it.
+
+<figure class="shot"><a href="media/canvas/project-picker.webp"><img src="media/canvas/project-picker.webp" alt="Unreal Canvas's Library set to Scenario, its Project menu open on My Team and My Studio with My Project picked, the Signal Pass videos below and the Signal Pass canvas beside it" width="1100" height="748" loading="lazy"></a><figcaption>Library ▸ Scenario, with the Project menu.</figcaption></figure>
+
+### Connect your editor
 
 With your project open in Unreal Engine 5.9, the **Connect** menu in Unreal Canvas's top bar finds the running editor: pick it, and renders, imports and the viewport go to your project.
 
@@ -121,15 +149,6 @@ Render a camera move of the level, even in grey, and **Seedance 2.5** turns it i
 <p><strong>Servo footsteps</strong></p>
 <audio controls preload="none" src="media/canvas/sound-steps.m4a"></audio>
 </div>
-
-## Every Scenario model
-
-- The **Model** menu of the prompt bar, and of every card, lists the Scenario models that come with Unreal Canvas.
-- **Browse models…**, under the gear of that menu, opens Scenario's whole catalog for images, video, 3D and audio, always up to date. Pick one to add it to the menu.
-
-## Your Scenario library
-
-In **Library** (left rail), set the location menu to **Scenario**: your Scenario assets, newest first. Drag a tile onto the canvas, or double-click it, to use it.
 
 ## Help
 
