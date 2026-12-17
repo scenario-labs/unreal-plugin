@@ -28,7 +28,7 @@ With your project open in Unreal Engine 5.9, the **Connect** menu in Unreal Canv
 
 ## Signal Pass
 
-One scene, made with Scenario inside Unreal Canvas and built in Unreal Engine 5.9: a snowbound relay station on a mountain pass at dusk, an aurora over the ridge, a red tracked snowcat, and a courier robot walking the last stretch to the antenna tower. Each step below is a Scenario model run from Unreal Canvas, and each result went into the level with **Import to Content Browser**.
+One scene, made with Scenario inside Unreal Canvas and built in Unreal Engine 5.9: a snowbound relay station on a mountain pass at dusk, an aurora over the ridge, a red tracked snowcat, and a courier robot walking the last stretch to the antenna tower. Each step below uses a Scenario model, and **Import to Content Browser** brings a result from the canvas into your project.
 
 <figure class="shot"><a href="media/canvas/payoff.webp"><img src="media/canvas/payoff.webp" alt="Signal Pass rendered in Unreal Engine: the orange and white courier robot mid-stride in the snow in front of the lit relay station, the snowcat, fuel drums, dishes and the red antenna tower under an aurora" width="1600" height="900" loading="lazy"></a><figcaption>The finished shot, rendered in Unreal Engine 5.9 with Lumen and Nanite.</figcaption></figure>
 
@@ -84,7 +84,7 @@ Switch the model to **PATINA Material** and describe a surface: it comes back as
 
 ### Rig it, move it
 
-One **Scenario Astra Rigging** job gives the Tripo H3.5 courier a skeleton, a walk and a run. It comes into Unreal as a Skeletal Mesh with its animations, and in Sequencer the courier walks up the pass, feet planted, leaving footprints in the snow. Motion models such as **Meshy Animation** add more moves to the same character.
+One **Scenario Astra Rigging** job gives the Tripo H3.5 courier a skeleton, a walk and a run. It comes into Unreal as a Skeletal Mesh with its animations, and in Sequencer the courier walks up the pass, feet planted, leaving footprints in the snow. Motion models such as **Meshy Animation** add more moves to a character of up to 300,000 triangles.
 
 <figure class="shot">
 <video src="media/canvas/courier-walk.mp4" poster="media/canvas/courier-walk.webp" autoplay muted loop playsinline preload="metadata" width="1920" height="1080" aria-label="The courier robot walks away from the relay station across the snow, the camera leading it, footprints behind it"></video>
