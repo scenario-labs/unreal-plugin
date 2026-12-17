@@ -11,8 +11,10 @@ Unreal Canvas, the creative space that comes with Unreal Engine 5.9, has Scenari
 
 ## Sign in
 
+Scenario signs you in with your Scenario account (OAuth), no API key. **It needs Unreal Canvas 1.3.0 or later.**
+
 1. In Unreal Canvas, open **Settings** (the gear, top right) **▸ Providers ▸ Add provider ▸ Scenario**.
-2. Keep **Scenario account** and press **Sign in**. Your browser opens Scenario's sign-in page; approve, and you're in. No API key to paste.
+2. Keep **Scenario account** and press **Sign in**. Your browser opens Scenario's sign-in page; approve, and you're in.
 
 The Scenario models that come with Unreal Canvas are ready at once. **Browse models…**, under the gear of any **Model** menu, opens Scenario's whole catalog for that kind of output: search, press **Add**, and the model is in the menu.
 
