@@ -188,7 +188,7 @@ authorization for the project and budget first.
 
 | Workflow | When | What |
 | --- | --- | --- |
-| `ci.yml` | pull requests, `main` | `lint`, `tools` (Python tests), `site` (docs build, its download files, the `tools/site_proxy` tests), `installer` (`Install-Windows.bat` on Windows against a stand-in engine); `ci-ok` requires all four |
+| `ci.yml` | pull requests, `main` | `lint`, `tools` (Python tests), `site` (docs build, its download files, the `tools/site_proxy` tests), `mcp` (scenario-labs/components' `mcp-check` on `Plugins/Scenario/Tests/mcp-tools.json`), `installer` (`Install-Windows.bat` on Windows against a stand-in engine); `ci-ok` requires all five |
 | `contract.yml` | weekly, PRs changing `ScenarioCore/` or the tool | `tools/contract_check.py` with `SCENARIO_NO_SPEND=1`, 0 CU (test key secrets; skipped with a warning without them) |
 | `links.yml` | weekly, docs PRs | links in Markdown (except the generated `CHANGELOG.md`) |
 | `pages.yml` | `main` when docs change, after each `release-please` run | builds the docs site with `download/latest` for the latest published release and deploys it to GitHub Pages, which unreal.scenario.com serves |
