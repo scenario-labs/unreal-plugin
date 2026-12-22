@@ -61,6 +61,24 @@ jobs:
       - name: The unreal.scenario.com proxy
         run: node --test "tools/tests/*.test.js"
 
+  # The local MCP server's tools against the shared MCP standard
+  # (scenario-labs/components, policy/mcp.md), on the snapshot that the
+  # Scenario.Agent.Tools.Snapshot engine test keeps current.
+  mcp:
+    name: mcp
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version-file: .nvmrc
+      - uses: scenario-labs/components/mcp-check@1a72a6491a76504dedb1f8891a6efb501781aa0b # v0.3.0
+        with:
+          snapshot: Plugins/Scenario/Tests/mcp-tools.json
+
   installer:
     name: installer
     runs-on: windows-2025
@@ -79,7 +97,7 @@ jobs:
   ci-ok:
     name: ci-ok
     if: always()
-    needs: [lint, tools, site, installer]
+    needs: [lint, tools, site, mcp, installer]
     runs-on: ubuntu-24.04
     timeout-minutes: 5
     steps:

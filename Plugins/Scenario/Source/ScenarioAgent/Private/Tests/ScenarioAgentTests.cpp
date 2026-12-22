@@ -170,7 +170,37 @@ bool FScenarioAgentToolBudgetTest::RunTest(const FString& Parameters)
 IMPLEMENT_SIMPLE_AUTOMATION_TEST(FScenarioAgentToolSnapshotTest, "Scenario.Agent.Tools.Snapshot", SCENARIO_TEST_FLAGS)
 bool FScenarioAgentToolSnapshotTest::RunTest(const FString& Parameters)
 {
-	FString Text = ScenarioJson::Write(FScenarioMcpServer::Snapshot(), true).Replace(TEXT("\r\n"), TEXT("\n")) + TEXT("\n");
+	// The snapshot is what the running server sends: initialize's instructions and every tool as tools/list
+	// sends it, the ones the default list leaves out marked catalog-only.
+	const TSharedRef<FJsonObject> Snapshot = FScenarioMcpServer::Snapshot();
+	TSharedRef<FScenarioMcpServer> Server = NewServer();
+	auto Result = [&Server](const FString& Body)
+	{
+		return ScenarioJson::GetObject(Rpc(Send(*Server, Make(TEXT("POST"), TEXT("/mcp"), Body))), TEXT("result"));
+	};
+	const TSharedPtr<FJsonObject> Init = Result(TEXT("{\"jsonrpc\":\"2.0\",\"id\":1,\"method\":\"initialize\",\"params\":{\"protocolVersion\":\"2025-06-18\"}}"));
+	TestEqual(TEXT("The instructions are initialize's"), ScenarioJson::GetString(Snapshot, TEXT("instructions")), ScenarioJson::GetString(Init, TEXT("instructions")));
+	const FString ListBody = TEXT("{\"jsonrpc\":\"2.0\",\"id\":2,\"method\":\"tools/list\"}");
+	TSet<FString> Listed;
+	for (const TSharedPtr<FJsonValue>& Value : ScenarioJson::GetArray(Result(ListBody), TEXT("tools")))
+	{
+		Listed.Add(ScenarioJson::GetString(Value->AsObject(), TEXT("name")));
+	}
+	Server->bListEveryTool = true;
+	const TArray<TSharedPtr<FJsonValue>> Sent = ScenarioJson::GetArray(Result(ListBody), TEXT("tools"));
+	const TArray<TSharedPtr<FJsonValue>> Tools = ScenarioJson::GetArray(Snapshot, TEXT("tools"));
+	TestEqual(TEXT("Every tool tools/list sends with List every tool"), Tools.Num(), Sent.Num());
+	for (int32 Index = 0; Index < FMath::Min(Tools.Num(), Sent.Num()); ++Index)
+	{
+		const TSharedPtr<FJsonObject> Tool = ScenarioJson::CloneObject(Tools[Index]->AsObject());
+		const FString Name = ScenarioJson::GetString(Tool, TEXT("name"));
+		const bool bMarked = ScenarioJson::GetString(ScenarioJson::GetObject(Tool, TEXT("_meta")), TEXT("scenario.com/listing")) == TEXT("catalog");
+		TestEqual(FString::Printf(TEXT("%s is marked catalog-only exactly when the default tools/list leaves it out"), *Name), bMarked, !Listed.Contains(Name));
+		Tool->RemoveField(TEXT("_meta"));
+		TestEqual(FString::Printf(TEXT("%s as tools/list sends it"), *Name), ScenarioJson::Canonical(Tool), ScenarioJson::Canonical(Sent[Index]->AsObject()));
+	}
+
+	FString Text = ScenarioJson::Write(Snapshot, true).Replace(TEXT("\r\n"), TEXT("\n")) + TEXT("\n");
 	const FString Fresh = FPaths::Combine(FPaths::ProjectSavedDir(), TEXT("Scenario"), TEXT("Tests"), TEXT("mcp-tools.json"));
 	FFileHelper::SaveStringToFile(Text, *Fresh, FFileHelper::EEncodingOptions::ForceUTF8WithoutBOM);
 	const TSharedPtr<IPlugin> Plugin = IPluginManager::Get().FindPlugin(TEXT("Scenario"));
