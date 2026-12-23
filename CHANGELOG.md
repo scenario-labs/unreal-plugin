@@ -1,5 +1,17 @@
 # Changelog
 
+## [0.4.0](https://github.com/scenario-labs/unreal-plugin/compare/unreal-plugin-v0.3.2...unreal-plugin-v0.4.0) (2026-12-23)
+
+
+### Features
+
+* **editor:** support Unreal Engine 5.9 ([#55](https://github.com/scenario-labs/unreal-plugin/issues/55)) ([6c26ed2](https://github.com/scenario-labs/unreal-plugin/commit/6c26ed28db7a020d0453be3c44547d26926145ec))
+
+
+### Continuous Integration
+
+* **agent:** run the shared mcp-check on the local MCP server's tools ([#51](https://github.com/scenario-labs/unreal-plugin/issues/51)) ([073cd05](https://github.com/scenario-labs/unreal-plugin/commit/073cd05e5e73476260f1140fa2fd709a448f0626))
+
 ## [0.3.2](https://github.com/scenario-labs/unreal-plugin/compare/unreal-plugin-v0.3.1...unreal-plugin-v0.3.2) (2026-12-17)
 
 
