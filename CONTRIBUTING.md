@@ -14,7 +14,7 @@ agents both follow.
 
 ## Set up
 
-- Unreal Engine 5.6, 5.7 or 5.8 with its platform toolchain (Xcode on macOS,
+- Unreal Engine 5.6, 5.7, 5.8 or 5.9 with its platform toolchain (Xcode on macOS,
   Visual Studio on Windows). Set `UE_ROOT` to the engine folder if it is not
   `/Users/Shared/Epic Games/UE_5.8`.
 - Python 3 for the tools, and [uv](https://docs.astral.sh/uv/) to build the

@@ -19,7 +19,7 @@
 # Written for the bash 3.2 that ships with macOS; JSON is read with plutil.
 set -uo pipefail
 
-SUPPORTED="5.6 5.7 5.8"
+SUPPORTED="5.6 5.7 5.8 5.9"
 HERE="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 ROOT="$(cd "$HERE/../.." && pwd -P)"
 PLUGIN="$ROOT/Plugins/Scenario/Scenario.uplugin"
@@ -184,7 +184,7 @@ if [ "$status" != 0 ] || [ ! -f "$stage/Scenario.uplugin" ]; then
 See https://github.com/scenario-labs/unreal-plugin/blob/main/docs/TROUBLESHOOTING.md"
 fi
 # Unreal turns on an optional plugin only in projects with C++ code: where the engine has the
-# Toolset Registry (5.8), the installed plugin requires it, so Scenario's toolset reaches it in every project.
+# Toolset Registry (5.8 and later), the installed plugin requires it, so Scenario's toolset reaches it in every project.
 if [ -d "$engine_root/Engine/Plugins/Experimental/ToolsetRegistry" ]; then
   i=0
   while name="$(json "$stage/Scenario.uplugin" "Plugins.$i.Name")"; do

@@ -174,8 +174,8 @@ class FilesTests(unittest.TestCase):
         self.sums(*self.full_set())
         self.assertEqual(release.check_files(self.dist, "0.3.0"), sorted(release.zip_names("0.3.0")))
         self.assertEqual(release.zip_names("0.3.0"), [
-            "Scenario-0.3.0-UE5.6-Win64.zip", "Scenario-0.3.0-UE5.7-Win64.zip",
-            "Scenario-0.3.0-UE5.8-Win64.zip", "Scenario-0.3.0-UE5.8-Mac.zip"])
+            "Scenario-0.3.0-UE5.6-Win64.zip", "Scenario-0.3.0-UE5.7-Win64.zip", "Scenario-0.3.0-UE5.8-Win64.zip",
+            "Scenario-0.3.0-UE5.9-Win64.zip", "Scenario-0.3.0-UE5.8-Mac.zip", "Scenario-0.3.0-UE5.9-Mac.zip"])
 
     def test_bad_files(self):
         cases = {
@@ -210,7 +210,7 @@ class FilesTests(unittest.TestCase):
 
     def test_sources_of_the_release_commit(self):
         self.sums(*self.full_set())
-        self.assertEqual(len(release.check_files(self.dist, "0.3.0", tracked())), 4)
+        self.assertEqual(len(release.check_files(self.dist, "0.3.0", tracked())), len(release.RELEASE_ZIPS))
         changed = dict(SOURCES, **{"Source/ScenarioCore/Private/A.cpp": b"// older\n"})
         cases = {
             "a changed file": changed,
@@ -256,7 +256,7 @@ class FilesTests(unittest.TestCase):
     def test_takes_more_zips(self):
         zips = self.full_set() + [self.build("Scenario-0.3.0-UE5.7-Mac.zip")]
         self.sums(*zips)
-        self.assertEqual(len(release.check_files(self.dist, "0.3.0", tracked())), 5)
+        self.assertEqual(len(release.check_files(self.dist, "0.3.0", tracked())), len(release.RELEASE_ZIPS) + 1)
 
     def test_zip_names_command(self):
         with redirect_stdout(io.StringIO()) as out:

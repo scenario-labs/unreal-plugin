@@ -60,7 +60,7 @@ COPIED_DIRS = ("Source", "Resources", "Content")
 # The zips every release carries, as (engine, platform), which the README's Install section offers:
 # Windows for each supported engine, macOS for the engines the release Mac has. macOS with Unreal 5.6
 # and 5.7 builds from source with the installer.
-RELEASE_ZIPS = (("5.6", "Win64"), ("5.7", "Win64"), ("5.8", "Win64"), ("5.8", "Mac"))
+RELEASE_ZIPS = (("5.6", "Win64"), ("5.7", "Win64"), ("5.8", "Win64"), ("5.9", "Win64"), ("5.8", "Mac"), ("5.9", "Mac"))
 # An editor module's library in Binaries/<platform>/.
 MODULE_FILES = {"Win64": "UnrealEditor-{}.dll", "Mac": "libUnrealEditor-{}.dylib"}
 # A folder in someone's home. Compilers record source paths in binaries and debug files, so a

@@ -4,9 +4,10 @@ using System.IO;
 using UnrealBuildTool;
 
 // Registers Scenario with Epic's Toolset Registry, so agents on Epic's Unreal MCP
-// endpoint (list_toolsets, describe_toolset, call_tool) can use Scenario. The
-// registry ships with Unreal 5.8 as an Experimental plugin; with an older engine
-// this module builds empty and the other Scenario modules do not need it.
+// endpoint (list_toolsets, describe_toolset or describe_toolsets, call_tool) can
+// use Scenario. The registry ships with Unreal 5.8 and later as an Experimental
+// plugin; with an older engine this module builds empty and the other Scenario
+// modules do not need it.
 public class ScenarioToolsets : ModuleRules
 {
 	public ScenarioToolsets(ReadOnlyTargetRules Target) : base(Target)
@@ -38,6 +39,11 @@ public class ScenarioToolsets : ModuleRules
 				"ToolsetRegistry",
 				"UnrealEd",
 			});
+			// Unreal 5.9 moved the registry's async result class to its own engine module.
+			if (Target.Version.MajorVersion > 5 || (Target.Version.MajorVersion == 5 && Target.Version.MinorVersion >= 9))
+			{
+				PrivateDependencyModuleNames.Add("AsyncFunctionResult");
+			}
 		}
 		PrivateDefinitions.Add("WITH_SCENARIO_TOOLSETS=" + (bHasRegistry && bEngineHasIt ? "1" : "0"));
 	}

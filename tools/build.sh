@@ -64,7 +64,7 @@ fi
 run "$RUNUAT" BuildPlugin -Plugin="$PLUGIN" -Package="$out" -TargetPlatforms="$platforms" ${extra[@]+"${extra[@]}"}
 
 # Unreal turns on an optional plugin only in projects with C++ code, and Windows cannot load
-# Scenario without the Toolset Registry: where the engine has it (5.8), the package requires it.
+# Scenario without the Toolset Registry: where the engine has it (5.8 and later), the package requires it.
 if [ -d "$UE_ROOT/Engine/Plugins/Experimental/ToolsetRegistry" ]; then
   python3 - "$out/Scenario.uplugin" <<'PY'
 import json, sys

@@ -84,7 +84,13 @@ $Engine = '{0}.{1}' -f $Build.MajorVersion, $Build.MinorVersion
 $RunUat = Need (Join-Path $EngineRoot 'Engine\Build\BatchFiles\RunUAT.bat')
 $BuildBat = Need (Join-Path $EngineRoot 'Engine\Build\BatchFiles\Build.bat')
 $Editor = Need (Join-Path $EngineRoot 'Engine\Binaries\Win64\UnrealEditor-Cmd.exe')
-$Python = Need (Join-Path $EngineRoot 'Engine\Binaries\ThirdParty\Python3\Win64\python.exe')
+# Unreal 5.9 keeps its Python in a folder named for the Python version (Python3\3.13\Win64).
+$Python = Join-Path $EngineRoot 'Engine\Binaries\ThirdParty\Python3\Win64\python.exe'
+if (-not (Test-Path -LiteralPath $Python -PathType Leaf)) {
+    $Found = Get-ChildItem -Path (Join-Path $EngineRoot 'Engine\Binaries\ThirdParty\Python3\*\Win64\python.exe') -ErrorAction SilentlyContinue | Sort-Object FullName | Select-Object -Last 1
+    if ($null -ne $Found) { $Python = $Found.FullName }
+}
+$Python = Need $Python
 
 $Out = Join-Path $RepoRoot "Build\release-$Version"
 $ZipName = "Scenario-$Version-UE$Engine-Win64.zip"
@@ -129,7 +135,7 @@ if ($Code -ne 0 -or -not (Test-Path -LiteralPath (Join-Path $Stage 'Scenario.upl
     Fail "BuildPlugin failed (exit code $Code)."
 }
 # As tools/build.sh and the installer do: Unreal turns on an optional plugin only in projects with
-# C++ code, and Windows cannot load Scenario without the Toolset Registry where the engine has it (5.8).
+# C++ code, and Windows cannot load Scenario without the Toolset Registry where the engine has it (5.8 and later).
 if (Test-Path -LiteralPath (Join-Path $EngineRoot 'Engine\Plugins\Experimental\ToolsetRegistry') -PathType Container) {
     $Descriptor = Join-Path $Stage 'Scenario.uplugin'
     $Text = [System.IO.File]::ReadAllText($Descriptor)
