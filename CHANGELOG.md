@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.4.1](https://github.com/scenario-labs/unreal-plugin/compare/unreal-plugin-v0.4.0...unreal-plugin-v0.4.1) (2026-12-23)
+
+
+### Documentation
+
+* **docs:** list Unreal Engine 5.9 on the site and in the README ([#56](https://github.com/scenario-labs/unreal-plugin/issues/56)) ([4edd145](https://github.com/scenario-labs/unreal-plugin/commit/4edd145bccba0b5e49d50af60e6ce017eb66d6af))
+
 ## [0.4.0](https://github.com/scenario-labs/unreal-plugin/compare/unreal-plugin-v0.3.2...unreal-plugin-v0.4.0) (2026-12-23)
 
 
