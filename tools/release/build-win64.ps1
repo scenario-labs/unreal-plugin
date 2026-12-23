@@ -129,7 +129,7 @@ if ($Code -ne 0 -or -not (Test-Path -LiteralPath (Join-Path $Stage 'Scenario.upl
     Fail "BuildPlugin failed (exit code $Code)."
 }
 # As tools/build.sh and the installer do: Unreal turns on an optional plugin only in projects with
-# C++ code, and Windows cannot load Scenario without the Toolset Registry where the engine has it (5.8).
+# C++ code, and Windows cannot load Scenario without the Toolset Registry where the engine has it (5.8 and later).
 if (Test-Path -LiteralPath (Join-Path $EngineRoot 'Engine\Plugins\Experimental\ToolsetRegistry') -PathType Container) {
     $Descriptor = Join-Path $Stage 'Scenario.uplugin'
     $Text = [System.IO.File]::ReadAllText($Descriptor)

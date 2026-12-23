@@ -3,29 +3,32 @@
 #
 # Finishes a release on a Mac, since GitHub's runners have no Unreal Engine.
 # Finds the draft release-please made when the release pull request was merged,
-# builds and tests the plugin from the draft's commit in a separate worktree,
-# packs Scenario-<version>-UE<x.y>-Mac.zip, attaches it with SHA256SUMS, and
+# builds and tests the plugin from the draft's commit in a separate worktree for
+# each macOS zip release.py zip-names lists, packs Scenario-<version>-UE<x.y>-Mac.zip
+# with that Unreal version, attaches them with SHA256SUMS, and
 # starts the publish job of .github/workflows/release-please.yml, which checks
 # the files again and publishes the draft. Needs gh signed in with write access.
 # The Windows zips made by tools/release/build-win64.ps1 from the same commit,
 # one per engine (release.py zip-names), are checked first, then attached with
-# the macOS zip and listed in SHA256SUMS.
+# the macOS zips and listed in SHA256SUMS.
 #
 # Usage: tools/release/attach.sh [--no-publish] Scenario-<version>-UE<x.y>-Win64.zip ...
-# Engine: $UE_ROOT, as for tools/build.sh. The build runs in /tmp; files go to
-# Build/release-<version>/dist/.
+# Engines: $UE_PARENT/UE_<x.y> for each macOS zip, UE_PARENT defaulting to
+# /Users/Shared/Epic Games (launcher installs). The builds run in /tmp; files go
+# to Build/release-<version>/dist/.
 set -euo pipefail
 
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd -P)"
 REPO="scenario-labs/unreal-plugin"
 RELEASE_PY="$ROOT/tools/release/release.py"
+UE_PARENT="${UE_PARENT:-/Users/Shared/Epic Games}"
 
 publish=1
 windows=()
 for arg in "$@"; do
   case "$arg" in
     --no-publish) publish=0 ;;
-    -h|--help) sed -n '4,15p' "$0" | sed 's/^# \{0,1\}//'; exit 0 ;;
+    -h|--help) sed -n '4,18p' "$0" | sed 's/^# \{0,1\}//'; exit 0 ;;
     *-Win64.zip)
       [ -f "$arg" ] || { echo "No file $arg" >&2; exit 2; }
       windows+=("$(cd "$(dirname "$arg")" && pwd -P)/$(basename "$arg")") ;;
@@ -46,8 +49,13 @@ echo "Release draft $tag, commit $sha"
 for zip in ${windows[@]+"${windows[@]}"}; do
   python3 "$RELEASE_PY" check-zip "$zip" "$version" --commit "$sha"
 done
+mac_engines=()
 while read -r needed; do
-  case "$needed" in *-Win64.zip) ;; *) continue ;; esac
+  case "$needed" in
+    *-Mac.zip) engine="${needed##*-UE}"; mac_engines+=("${engine%-Mac.zip}"); continue ;;
+    *-Win64.zip) ;;
+    *) continue ;;
+  esac
   found=0
   for zip in ${windows[@]+"${windows[@]}"}; do
     [ "${zip##*/}" = "$needed" ] && found=1
@@ -57,6 +65,12 @@ while read -r needed; do
     exit 1
   fi
 done < <(python3 "$RELEASE_PY" zip-names "$version")
+for engine in ${mac_engines[@]+"${mac_engines[@]}"}; do
+  if [ ! -x "$UE_PARENT/UE_$engine/Engine/Build/BatchFiles/RunUAT.sh" ]; then
+    echo "No Unreal $engine in $UE_PARENT/UE_$engine: install it, or set UE_PARENT." >&2
+    exit 1
+  fi
+done
 
 out="$ROOT/Build/release-$version"
 dist="$out/dist"
@@ -68,23 +82,32 @@ mkdir -p "$dist"
 # The build runs outside the home folder: the compiler records source paths in the binaries,
 # which must not name the user (release.py check-zip refuses them). mktemp makes it private;
 # pwd -P spells it /private/tmp, since Unreal's build accelerator expects one spelling of a path.
-work="$(cd "$(mktemp -d /tmp/scenario-release.XXXXXX)" && pwd -P)/source"
+base="$(cd "$(mktemp -d /tmp/scenario-release.XXXXXX)" && pwd -P)"
+cleanup() {
+  for work in "$base"/UE*; do
+    [ -d "$work" ] && git -C "$ROOT" worktree remove --force "$work"
+  done
+  rmdir "$base"
+}
+trap cleanup EXIT
 git -C "$ROOT" fetch --quiet origin "$sha"
-git -C "$ROOT" worktree add --quiet --detach "$work" "$sha"
-trap 'git -C "$ROOT" worktree remove --force "$work"; rmdir "${work%/source}"' EXIT
 
-# The tests run in the release worktree, whatever SCENARIO_TEST_PROJECT the shell has.
-(cd "$work" && tools/build.sh --host && SCENARIO_TEST_PROJECT="$work/ScenarioHost.uproject" tools/test.sh)
-
-packages=("$work"/Build/Scenario-"$version"-UE*)
-if [ "${#packages[@]}" -ne 1 ] || [ ! -d "${packages[0]}" ]; then
-  echo "Expected one package folder Build/Scenario-$version-UE<x.y> in the release worktree." >&2
-  exit 1
-fi
-engine="${packages[0]##*-UE}"
-zip="Scenario-$version-UE$engine-Mac.zip"
-python3 "$RELEASE_PY" pack "${packages[0]}" "$dist/$zip"
-names=("$zip")
+# One worktree per engine, so the builds share no intermediate files. The tests run in the
+# release worktree, whatever SCENARIO_TEST_PROJECT the shell has.
+names=()
+for engine in ${mac_engines[@]+"${mac_engines[@]}"}; do
+  work="$base/UE$engine"
+  git -C "$ROOT" worktree add --quiet --detach "$work" "$sha"
+  (cd "$work" && export UE_ROOT="$UE_PARENT/UE_$engine" && tools/build.sh --host && SCENARIO_TEST_PROJECT="$work/ScenarioHost.uproject" tools/test.sh)
+  package="$work/Build/Scenario-$version-UE$engine"
+  if [ ! -d "$package" ]; then
+    echo "Expected the package folder Build/Scenario-$version-UE$engine in the release worktree." >&2
+    exit 1
+  fi
+  zip="Scenario-$version-UE$engine-Mac.zip"
+  python3 "$RELEASE_PY" pack "$package" "$dist/$zip"
+  names+=("$zip")
+done
 for windows_zip in ${windows[@]+"${windows[@]}"}; do
   name="${windows_zip##*/}"
   if [ -e "$dist/$name" ]; then

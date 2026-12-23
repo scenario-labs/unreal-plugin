@@ -1465,7 +1465,7 @@ void FScenarioSession::StartFileDownload(const FString& LocalId, int32 FileIndex
 			}
 			if (Result.PartialBytes > 0 && Result.TotalBytes > 0)
 			{
-				Updated.Error = FString::Printf(TEXT("Download stopped at %d%%."), FMath::RoundToInt(100.0 * Result.PartialBytes / Result.TotalBytes));
+				Updated.Error = FString::Printf(TEXT("Download stopped at %d%%."), static_cast<int32>(FMath::RoundToInt(100.0 * Result.PartialBytes / Result.TotalBytes)));
 			}
 			else
 			{

@@ -265,7 +265,7 @@ Prompts and the files you choose as inputs go to Scenario. Only the three gamepl
 
 ## 14. Limits
 
-- Downloads exist for Windows with Unreal 5.6, 5.7 and 5.8, and for macOS with Unreal 5.8. On macOS with Unreal 5.6 or 5.7, the installer builds the plugin on your Mac; that combination is not tested yet. There is no Linux version.
+- Downloads exist for Windows with Unreal 5.6, 5.7, 5.8 and 5.9, and for macOS with Unreal 5.8 and 5.9. On macOS with Unreal 5.6 or 5.7, the installer builds the plugin on your Mac; that combination is not tested yet. There is no Linux version.
 - The Restyle lane captures the active level viewport only. Films made by the kit use cameras and Movie Render Queue.
 - Audio from the Studio is placed as an Ambient Sound; the kit's films put it in a Level Sequence.
 - Kit worlds are flat ground with props; there is no landscape sculpting.

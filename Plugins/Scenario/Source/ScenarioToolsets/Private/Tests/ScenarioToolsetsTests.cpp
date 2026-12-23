@@ -13,7 +13,6 @@
 #include "ScenarioSubsystem.h"
 #include "ScenarioToolset.h"
 #include "ScenarioTypes.h"
-#include "ToolsetRegistry/ToolCallAsyncResult.h"
 #include "ToolsetRegistry/UToolsetRegistry.h"
 #include "UObject/StrongObjectPtr.h"
 
@@ -69,7 +68,7 @@ bool FScenarioToolsetsRegistrationTest::RunTest(const FString&)
 	TestTrue(TEXT("Description names pending_approval"), Description.Contains(TEXT("pending_approval")));
 
 	// The agent skill is found by Epic's AgentSkillToolset, which is not exported: go through the registry.
-	const TStrongObjectPtr<UToolCallAsyncResult> Skills(UToolsetRegistry::ExecuteTool(TEXT("ToolsetRegistry.AgentSkillToolset"), TEXT("ListSkills"), TEXT("{}")));
+	const TStrongObjectPtr<UScenarioAsyncResultBase> Skills(UToolsetRegistry::ExecuteTool(TEXT("ToolsetRegistry.AgentSkillToolset"), TEXT("ListSkills"), TEXT("{}")));
 	if (TestTrue(TEXT("ListSkills completes at once"), Skills.IsValid() && Skills->bIsComplete))
 	{
 		TestTrue(TEXT("ListSkills has no error"), Skills->Error.IsEmpty());
@@ -140,6 +139,12 @@ bool FScenarioToolsetsSchemaTest::RunTest(const FString&)
 		}
 		TestTrue(FString::Printf(TEXT("%s runs no Python"), *ToolName), Action->Kind != EScenarioActionKind::Python);
 		TestFalse(FString::Printf(TEXT("%s removes nothing"), *ToolName), Action->bDestructive);
+#if !UE_VERSION_OLDER_THAN(5, 9, 0)
+		// Epic's MCP server marks a tool read-only from its access mode.
+		const FString AccessMode = ScenarioJson::GetString(ScenarioJson::GetObject(Tool, TEXT("annotations")), TEXT("accessMode"));
+		const TCHAR* ExpectedMode = Action->Kind == EScenarioActionKind::Read ? TEXT("read") : (Action->bCosts ? TEXT("execute") : TEXT("write"));
+		TestEqual(FString::Printf(TEXT("%s access mode"), *ToolName), AccessMode, FString(ExpectedMode));
+#endif
 		if (Action->bCosts)
 		{
 			++Paid;
@@ -291,7 +296,7 @@ bool FScenarioToolsetsReadsTest::RunTest(const FString&)
 	}
 
 	// The same read through Epic's registry, as call_tool runs it.
-	const TStrongObjectPtr<UToolCallAsyncResult> ViaRegistry(UToolsetRegistry::ExecuteTool(ToolsetName, TEXT("GetStatus"), TEXT("{}")));
+	const TStrongObjectPtr<UScenarioAsyncResultBase> ViaRegistry(UToolsetRegistry::ExecuteTool(ToolsetName, TEXT("GetStatus"), TEXT("{}")));
 	if (TestTrue(TEXT("Registry GetStatus completes"), ViaRegistry.IsValid() && ViaRegistry->bIsComplete))
 	{
 		TestTrue(TEXT("Registry GetStatus has no error"), ViaRegistry->Error.IsEmpty());
@@ -299,7 +304,7 @@ bool FScenarioToolsetsReadsTest::RunTest(const FString&)
 	}
 
 	// Left-out optional parameters take their defaults, and a paid call without a usable quote stops at the quote.
-	const TStrongObjectPtr<UToolCallAsyncResult> Paid(UToolsetRegistry::ExecuteTool(ToolsetName, TEXT("Generate"), TEXT("{\"quoteId\":\"q_none\",\"approvedCost\":\"1\"}")));
+	const TStrongObjectPtr<UScenarioAsyncResultBase> Paid(UToolsetRegistry::ExecuteTool(ToolsetName, TEXT("Generate"), TEXT("{\"quoteId\":\"q_none\",\"approvedCost\":\"1\"}")));
 	if (TestTrue(TEXT("Registry Generate completes"), Paid.IsValid() && Paid->bIsComplete))
 	{
 		// Under SCENARIO_NO_SPEND the gate refuses first; either way nothing is sent and no default is missing.
@@ -307,7 +312,7 @@ bool FScenarioToolsetsReadsTest::RunTest(const FString&)
 			Paid->Error.Contains(TEXT("unknown, used or expired")) || Paid->Error.Contains(TEXT("SCENARIO_NO_SPEND")));
 		TestFalse(TEXT("Registry Generate needs no other parameter"), Paid->Error.Contains(TEXT("needs a default")));
 	}
-	const TStrongObjectPtr<UToolCallAsyncResult> Defaults(UToolsetRegistry::ExecuteTool(ToolsetName, TEXT("ListJobs"), TEXT("{}")));
+	const TStrongObjectPtr<UScenarioAsyncResultBase> Defaults(UToolsetRegistry::ExecuteTool(ToolsetName, TEXT("ListJobs"), TEXT("{}")));
 	TestTrue(TEXT("Registry ListJobs runs on defaults"), Defaults.IsValid() && Defaults->bIsComplete && Defaults->Error.IsEmpty());
 	return true;
 }

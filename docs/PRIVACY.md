@@ -65,7 +65,7 @@ What an agent reads through the server (level summaries, screenshots, asset deta
 
 An agent can spend Creative Units only with a price quote it asked for first: the plugin checks that the paid call carries that exact quote, and shows each agent spend in the editor and in the activity log on the Agent page. An optional setting, off by default, asks for your approval in the editor before each agent spend. By default, an agent cannot change your project and cannot run Python. An agent can capture the viewport or export a mesh and upload it as an input without those permissions. You can change these on the Agent page or in Editor Preferences > Plugins > Scenario.
 
-### Through Epic's Unreal MCP (Unreal 5.8)
+### Through Epic's Unreal MCP (Unreal 5.8 and later)
 
 When Epic's Toolset Registry plugin is enabled, the plugin adds a Scenario toolset to it. Epic's server has no token, so any program on your computer can call it: it can read your models, jobs and assets and ask for prices, which sends a prompt to Scenario. Every paid call through this route waits for your approval in the editor, whatever the Agent page says. This toolset has no upload, capture or Python tools.
 

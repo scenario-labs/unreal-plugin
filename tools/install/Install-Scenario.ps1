@@ -37,7 +37,7 @@ param(
 Set-StrictMode -Version 2.0
 $ErrorActionPreference = 'Stop'
 
-$Supported = @('5.6', '5.7', '5.8')
+$Supported = @('5.6', '5.7', '5.8', '5.9')
 $RepoRoot = (Resolve-Path -LiteralPath (Join-Path $PSScriptRoot '..\..')).Path
 $PluginFile = Join-Path $RepoRoot 'Plugins\Scenario\Scenario.uplugin'
 $Stamp = Get-Date -Format 'yyyyMMdd-HHmmss'
@@ -313,7 +313,7 @@ if ($Code -ne 0 -or -not (Test-Path -LiteralPath (Join-Path $Stage 'Scenario.upl
     Fail ("The build failed (exit code {0}). The full log is {1}.`nMost often a Visual Studio component or the Windows SDK is missing; see {2}" -f $Code, $Log, $Troubleshooting)
 }
 # Unreal turns on an optional plugin only in projects with C++ code, and without the Toolset Registry
-# Windows cannot load Scenario: where the engine has the registry (5.8), the installed plugin requires it.
+# Windows cannot load Scenario: where the engine has the registry (5.8 and later), the installed plugin requires it.
 if (Test-Path -LiteralPath (Join-Path $Engine.Root 'Engine\Plugins\Experimental\ToolsetRegistry') -PathType Container) {
     $Descriptor = Join-Path $Stage 'Scenario.uplugin'
     $Text = [System.IO.File]::ReadAllText($Descriptor)

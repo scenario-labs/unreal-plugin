@@ -107,10 +107,11 @@ class WriteDownloadTest(unittest.TestCase):
 
 class InstallTest(unittest.TestCase):
     def test_the_zip_steps_then_the_installer_for_the_rest(self):
-        section = build_site.install_html(build_site.latest_downloads(release("unreal-plugin-v0.3.0", *ZIPS_030)), RELEASES)
+        zips = (*ZIPS_030, "Scenario-0.3.0-UE5.9-Win64.zip")
+        section = build_site.install_html(build_site.latest_downloads(release("unreal-plugin-v0.3.0", *zips)), RELEASES)
         self.assertIn('from <a href="#downloads">the list above</a>', section)
         self.assertIn("<code>&lt;Project&gt;/Plugins/Scenario/Scenario.uplugin</code>", section)
-        self.assertIn('<p id="installer"><strong>macOS with Unreal 5.6 or 5.7:</strong> no zip yet.', section)
+        self.assertIn('<p id="installer"><strong>macOS with Unreal 5.6, 5.7 or 5.9:</strong> no zip yet.', section)
         self.assertIn("it needs Xcode.", section)
         self.assertNotIn("Visual Studio", section)
 
@@ -132,9 +133,9 @@ class PanelTest(unittest.TestCase):
         self.assertIn('<p class="eyebrow" id="download">Download 0.3.0</p>', panel)
         windows = [f'<a class="button" href="download/latest/UE{e}-Win64" aria-label="Download for Windows, Unreal {e}">Unreal {e}</a>'
                    for e in ("5.8", "5.7", "5.6")]
-        self.assertIn(f'<dt>Windows</dt><dd>{" ".join(windows)}</dd>', panel)
+        self.assertIn(f'<dt>Windows</dt><dd>{" ".join(windows)} <a class="panel-more" href="#installer">Unreal 5.9: no zip yet</a></dd>', panel)
         self.assertIn('<dt>macOS</dt><dd><a class="button" href="download/latest/UE5.8-Mac" aria-label="Download for macOS, Unreal 5.8">Unreal 5.8</a> '
-                      '<a class="panel-more" href="#installer">Unreal 5.6 and 5.7: no zip yet</a></dd>', panel)
+                      '<a class="panel-more" href="#installer">Unreal 5.6, 5.7 and 5.9: no zip yet</a></dd>', panel)
 
     def test_without_a_release_the_releases_page(self):
         panel = build_site.panel_html(None, RELEASES)

@@ -8,7 +8,7 @@ How Scenario for Unreal Engine is built, for contributors and reviewers. The cod
  People                          Agents (Claude Code, Codex, Cursor, ...)
    |  Studio tab, composer,        |  HTTP, JSON-RPC (Streamable HTTP)
    |  context menus                v                                v
-   |                       ScenarioAgent: local Scenario      Epic's Unreal MCP (5.8) -> Toolset Registry
+   |                       ScenarioAgent: local Scenario      Epic's Unreal MCP (5.8+) -> Toolset Registry
    |                       MCP server (127.0.0.1:9877)          -> ScenarioToolsets: Scenario toolset, agent skill
    v                               v                                v
  ScenarioEditor: action registry  <-  Python, Blueprints, -run=ScenarioEditor.Scenario commandlet
@@ -27,7 +27,7 @@ Four editor modules and one small runtime module. Only `ScenarioGameplay` is com
 | `ScenarioCore` | Default | No | Talks to Scenario. Owns every money rule. Unit-tested against a fake transport and a fake Scenario. |
 | `ScenarioEditor` | PostEngineInit | Yes | Studio and composer, imports, placement, provenance, settings, the action registry, scripting entry points and the commandlet. |
 | `ScenarioAgent` | PostEngineInit | Yes | The local Scenario MCP server, client setup, permissions UI and activity log. Can be removed without touching the others. |
-| `ScenarioToolsets` | PostEngineInit | Yes | Registers a Scenario toolset and agent skill with Epic's Toolset Registry (Unreal 5.8). Builds empty on 5.6 and 5.7; no other module depends on it. |
+| `ScenarioToolsets` | PostEngineInit | Yes | Registers a Scenario toolset and agent skill with Epic's Toolset Registry (Unreal 5.8 and later). Builds empty on 5.6 and 5.7; no other module depends on it. |
 | `ScenarioGameplay` | Default (runtime) | No | Pickup, goal and game rules actors (timer, music, Slate HUD) used by games the kit builds. No network code. |
 
 ## Kit
@@ -127,7 +127,7 @@ Streamable HTTP on `127.0.0.1`, port 9877 or the next free one of ten. Requests 
 
 Unreal 5.8 adds Epic's Toolset Registry (Experimental): classes derived from `UToolsetDefinition` whose static `UFUNCTION(meta=(AICallable))` functions become tools, with schemas and descriptions taken from the reflection data and doc comments. Epic's Model Context Protocol plugin serves the registry through three tools: `list_toolsets`, `describe_toolset` and `call_tool`.
 
-- `ScenarioToolsets` holds `UScenarioToolset` (18 tools) and `UScenarioAgentSkill`. Each tool adapts one action of the registry above; no logic is duplicated. Results are `UToolCallAsyncResult` objects completed when the action answers, so long actions (`WaitForJob`) do not block the game thread.
+- `ScenarioToolsets` holds `UScenarioToolset` (18 tools) and `UScenarioAgentSkill`. Each tool adapts one action of the registry above; no logic is duplicated. Results are `UToolCallAsyncResult` objects (`UAsyncFunctionResult` from 5.9, in its own engine module) completed when the action answers, so long actions (`WaitForJob`) do not block the game thread.
 - Optional in the source, required in packages: `Scenario.uplugin` lists `ToolsetRegistry` as an optional plugin for editor targets, so the source builds on 5.6 and 5.7. Unreal turns on an optional plugin only when the project's editor target was built with it, and a project without C++ code uses the engine's own target, built without it: Windows then cannot load `ScenarioToolsets`, nor the rest of the plugin. So `tools/build.sh` and the installers mark the reference required in a package built with an engine that has the registry. `ScenarioToolsets.Build.cs` adds the dependency and `WITH_SCENARIO_TOOLSETS=1` only when the engine has the registry folder; the reflected headers are guarded by an engine version check that the header tool understands. On 5.6 and 5.7 the module compiles to nothing.
 - Spending: the registry has no caller identity and Epic's server no token, so the toolset calls with `FScenarioCaller::bSpendWaitsForApproval`. `FScenarioActions::Call` then checks the quote and `approved_cost`, keeps an approval keyed by quote, answers `pending_approval` with an `approval_id` at once and asks the person with a toast. Approve runs the action once; Decline, a timeout or the quote's expiry sends nothing. `job_status` and `wait_for_job` accept the `approval_id`. The session's money rules still apply underneath.
 - Optional string parameters default to a word (`all`, `auto`, `default`, `*`, `selection`, `none`): the registry fills a left-out parameter only from its default, and treats an empty default as none.
@@ -163,6 +163,6 @@ These are deliberate, listed so reviewers can judge them:
 
 - `Scenario.Core.*` automation tests: JSON-RPC and SSE parsing, error kinds, retry policy, quotes and fingerprints, the job list state machine, schema forms, naming, OAuth helpers, the local HTTP listener, the session against a fake Scenario, trained models (bases, trigger words, the base's request, fingerprints), recorded schema fixtures in `Plugins/Scenario/Tests/Fixtures/`.
 - `Scenario.Agent.*` automation tests: server checks (Host, Origin, token, sessions, JSON-RPC errors), the tool rules and snapshot, the catalog, permissions, client config writers.
-- `Scenario.Toolsets.*` automation tests (5.8): registration, each tool's schema against its action, the spend gate (a paid call through the registry answers `pending_approval`, consumes no quote and writes no job), reads without sign-in, the agent skill's size.
+- `Scenario.Toolsets.*` automation tests (5.8 and later): registration, each tool's schema against its action, the spend gate (a paid call through the registry answers `pending_approval`, consumes no quote and writes no job), reads without sign-in, the agent skill's size.
 - `tools/contract_check.py`: a free check against the live service (reads and dry runs only).
 - Live paid runs are manual, with cheap models and low settings, recorded in `tests/live/LEDGER.md`.

@@ -6,7 +6,7 @@ Root `AGENTS.md` is the repository rulebook; `.claude/CLAUDE.md` links here.
 
 ## What this repository is
 
-Scenario for Unreal Engine: an Unreal Editor plugin for Unreal 5.6 to 5.8,
+Scenario for Unreal Engine: an Unreal Editor plugin for Unreal 5.6 to 5.9,
 C++ only, in `Plugins/Scenario/`. It prices and runs every Scenario model and
 workflow through Scenario's REST API (`https://api.cloud.scenario.com/v1`,
 OAuth or an API key and secret), imports the results as native assets and
@@ -102,8 +102,8 @@ use. Nothing else from the plugin is compiled into a packaged game.
     activity log, the header's agent dot and the Agents section of the Studio's
     Agent page.
   - `Private/Tests/`: automation tests `Scenario.Agent.*`.
-- `ScenarioToolsets/` (loading phase PostEngineInit, Unreal 5.8 only; builds empty
-  on older engines through `WITH_SCENARIO_TOOLSETS`):
+- `ScenarioToolsets/` (loading phase PostEngineInit, Unreal 5.8 and later; builds
+  empty on older engines through `WITH_SCENARIO_TOOLSETS`):
   - `ScenarioToolset`: the Scenario toolset for Epic's Toolset Registry, one
     `AICallable` function per registry action it exposes; paid calls always wait
     for the person (`FScenarioCaller::bSpendWaitsForApproval`).
@@ -200,9 +200,10 @@ authorization for the project and budget first.
 | `publish-changelog.yml` | a published `unreal-plugin-v*` release; by hand with a tag | posts its notes to the changelog on www.scenario.com, under Plugins - Unreal |
 
 No engine build runs on GitHub. For a release, `tools/release/build-win64.ps1`
-builds, tests and packs the Windows zips with Unreal 5.6, 5.7 and 5.8, and
-`tools/release/attach.sh` builds and tests the macOS zip with Unreal 5.8; the
-publish job refuses a release without all four (`release.py zip-names`).
+builds, tests and packs the Windows zips with Unreal 5.6, 5.7, 5.8 and 5.9,
+and `tools/release/attach.sh` builds and tests the macOS zips with Unreal 5.8
+and 5.9; the publish job refuses a release without all six
+(`release.py zip-names`).
 
 ## Rules
 

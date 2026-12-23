@@ -11,7 +11,7 @@ The Scenario plugin runs a local MCP server inside the Unreal Editor. Its tools 
 
 - Server: `http://127.0.0.1:9877/mcp` (if 9877 is taken, the plugin uses the next free port up to 9886; the Agent page of the Scenario Studio shows the real one).
 - A bearer token is required by default. The Set up buttons on the Scenario Studio's Agent page write it into Claude Code, Codex, Cursor or Claude Desktop. Never ask the user to paste the token into chat.
-- Port 8000 is Epic's own Unreal MCP server (Unreal 5.8), not this one. Epic's toolsets edit actors, materials, Blueprints and the rest of the editor. On 5.8 the plugin also registers a Scenario toolset there (`ScenarioToolsets.ScenarioToolset`, reached with `call_tool`): same price, quote and landing rules, and every paid call waits for the person's Approve in the editor (see Money rules). Use this server when you have it; use Epic's registry when it is the only one connected.
+- Port 8000 is Epic's own Unreal MCP server (Unreal 5.8 and later), not this one. Epic's toolsets edit actors, materials, Blueprints and the rest of the editor. From 5.8 the plugin also registers a Scenario toolset there (`ScenarioToolsets.ScenarioToolset`, reached with `call_tool`): same price, quote and landing rules, and every paid call waits for the person's Approve in the editor (see Money rules). Use this server when you have it; use Epic's registry when it is the only one connected.
 - `tools/list` shows the core tools. The kit's world, game and film tools, Prompt Spark and the Scenario library are in the catalog: `unreal_tools_search` (or `unreal_tools_list`), then `unreal_tool_execute_<lane>` or the tool's own name.
 - If a call answers `Auth: Not signed in`, ask the user to sign in from the Scenario button in the level editor toolbar.
 
@@ -20,7 +20,7 @@ The Scenario plugin runs a local MCP server inside the Unreal Editor. Its tools 
 | Job | Use |
 | --- | --- |
 | Make an asset (image, video, 3D, material, audio, sky), price it, import it, place it | these Scenario tools |
-| Edit actors, Blueprints, materials beyond the imported instance, Niagara, Sequencer, PCG, lighting, level layout | Epic's toolsets on Epic's Unreal MCP (`list_toolsets`, `describe_toolset`, `call_tool`) |
+| Edit actors, Blueprints, materials beyond the imported instance, Niagara, Sequencer, PCG, lighting, level layout | Epic's toolsets on Epic's Unreal MCP (`list_toolsets`, then `describe_toolset` on 5.8 or `describe_toolsets` on 5.9, then `call_tool`) |
 | Know how to do it well in the engine (budgets, numbers, traps, review loops) | the Unreal Engine expert skills (`scenario-unreal-expert` when installed from scenario-labs/skills, `unreal-expert` when installed under their short names, and their domain skills) |
 | Something no tool covers | `execute_python` (needs the "Run Python" permission), then the engine's Python |
 
@@ -120,7 +120,7 @@ Layout tips:
 
 ## Common mistakes
 
-- Calling Epic's own toolsets (port 8000) for Scenario jobs, or this server for editing what Scenario did not make. On 5.8, the Scenario toolset inside Epic's registry is the exception: it is ours.
+- Calling Epic's own toolsets (port 8000) for Scenario jobs, or this server for editing what Scenario did not make. From 5.8, the Scenario toolset inside Epic's registry is the exception: it is ours.
 - Putting a `reference_id` or a local path in a file field: file fields take Scenario `asset_id` values (from `upload_reference` once `imported`, `search_assets`, or a finished job's files).
 - Assuming the level is saved after placing: it is not until `save_changes` with `include_levels: true`.
 - Re-running `generate` after a timeout instead of checking `job_status` or `recover_local_job`.
