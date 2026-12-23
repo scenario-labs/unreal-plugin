@@ -6,7 +6,7 @@
   <a href="https://github.com/scenario-labs/unreal-plugin/releases"><img alt="Latest release" src="https://img.shields.io/github/v/release/scenario-labs/unreal-plugin"></a>
   <a href="https://github.com/scenario-labs/unreal-plugin/actions/workflows/ci.yml"><img alt="CI" src="https://github.com/scenario-labs/unreal-plugin/actions/workflows/ci.yml/badge.svg"></a>
   <a href="LICENSE"><img alt="License MIT" src="https://img.shields.io/badge/license-MIT-blue"></a>
-  <img alt="Unreal Engine 5.6, 5.7, 5.8, 5.9" src="https://img.shields.io/badge/Unreal%20Engine-5.6%20%7C%205.7%20%7C%205.8%20%7C%205.9-0E1128?logo=unrealengine&logoColor=white">
+  <img alt="Unreal Engine 5.6, 5.7, 5.8" src="https://img.shields.io/badge/Unreal%20Engine-5.6%20%7C%205.7%20%7C%205.8-0E1128?logo=unrealengine&logoColor=white">
   <a href="https://docs.scenario.com"><img alt="API documentation" src="https://img.shields.io/badge/documentation-api-black.svg"></a>
   <a href="https://help.scenario.com"><img alt="App documentation" src="https://img.shields.io/badge/documentation-app-black.svg"></a>
   <a href="https://scorecard.dev/viewer/?uri=github.com/scenario-labs/unreal-plugin"><img alt="OpenSSF Scorecard" src="https://img.shields.io/ossf-scorecard/github.com/scenario-labs/unreal-plugin?label=openssf+scorecard&style=flat"></a>
@@ -59,12 +59,12 @@ The [Scenario MCP guide](docs/MCP_GUIDE.md) lists every tool and the permissions
 
 ## Requirements
 
-- Unreal Engine 5.6, 5.7, 5.8 or 5.9 (Editor), on macOS or Windows. Releases are built and tested on Windows with Unreal 5.6, 5.7, 5.8 and 5.9, and on macOS with Unreal 5.8 and 5.9; macOS with Unreal 5.6 and 5.7 is not tested yet.
+- Unreal Engine 5.6, 5.7 or 5.8 (Editor), on macOS or Windows. Releases are built and tested on Windows with Unreal 5.6, 5.7 and 5.8, and on macOS with Unreal 5.8; macOS with Unreal 5.6 and 5.7 is not tested yet.
 - A Scenario account: [app.scenario.com](https://app.scenario.com).
 
 ## Install
 
-**Windows with Unreal 5.6, 5.7, 5.8 or 5.9, and macOS with Unreal 5.8 or 5.9:** download the zip for your system and Unreal version from [unreal.scenario.com](https://unreal.scenario.com/#install) or the [latest release](https://github.com/scenario-labs/unreal-plugin/releases/latest), such as `Scenario-<version>-UE5.8-Win64.zip`. Unzip it into your project so the folder reads `<Project>/Plugins/Scenario/Scenario.uplugin` (create the `Plugins` folder if the project has none), open the project, and click the **Scenario** button in the level editor toolbar. Release zips are not signed yet: on macOS, run `xattr -dr com.apple.quarantine "<Project>/Plugins/Scenario"` once if the editor cannot load the plugin.
+**Windows with Unreal 5.6, 5.7 or 5.8, and macOS with Unreal 5.8:** download the zip for your system and Unreal version from [unreal.scenario.com](https://unreal.scenario.com/#install) or the [latest release](https://github.com/scenario-labs/unreal-plugin/releases/latest), such as `Scenario-<version>-UE5.8-Win64.zip`. Unzip it into your project so the folder reads `<Project>/Plugins/Scenario/Scenario.uplugin` (create the `Plugins` folder if the project has none), open the project, and click the **Scenario** button in the level editor toolbar. Release zips are not signed yet: on macOS, run `xattr -dr com.apple.quarantine "<Project>/Plugins/Scenario"` once if the editor cannot load the plugin.
 
 **macOS with Unreal 5.6 and 5.7, or from source:** the installer compiles the plugin for your Unreal version and installs it into your project.
 

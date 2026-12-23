@@ -35,7 +35,7 @@ For any other client, **Copy setup** puts the URL, the header and ready-made sni
 
 Never paste the token into a chat. **New token...** replaces it; connected agents then need **Reconnect**.
 
-The editor must be open, signed in to Scenario, with a team and project chosen. Epic's own Unreal MCP server (port 8000 when enabled) is a different server. From Unreal 5.8 it also reaches Scenario, as a toolset ([section 8](#8-using-scenario-through-epics-unreal-mcp)). Both servers can be connected at once.
+The editor must be open, signed in to Scenario, with a team and project chosen. Epic's own Unreal MCP server (port 8000 when enabled) is a different server. In Unreal 5.8 it also reaches Scenario, as a toolset ([section 8](#8-using-scenario-through-epics-unreal-mcp)). Both servers can be connected at once.
 
 ## 2. Permissions
 
@@ -162,11 +162,11 @@ Ask: "Put a mossy stone well next to the selected house."
 
 ## 8. Using Scenario through Epic's Unreal MCP
 
-Unreal 5.8 and later ship an Experimental Model Context Protocol plugin: an MCP server inside the editor that exposes Epic's Toolset Registry through a few tools: `list_toolsets`, `describe_toolset` and `call_tool` on 5.8, and `list_toolsets`, `describe_toolsets`, `describe_tools` and `call_tool` on 5.9. From 5.8 the Scenario plugin registers a toolset there, so an agent connected to Epic's server can price and run Scenario models and land the results, next to Epic's own toolsets for actors, materials, Blueprints and the rest of the editor.
+Unreal 5.8 ships an Experimental Model Context Protocol plugin: an MCP server inside the editor that exposes Epic's Toolset Registry through three tools, `list_toolsets`, `describe_toolset` and `call_tool`. On 5.8 the Scenario plugin registers a toolset there, so an agent connected to Epic's server can price and run Scenario models and land the results, next to Epic's own toolsets for actors, materials, Blueprints and the rest of the editor.
 
 **Turn it on**
 
-1. Unreal 5.8 or later. The Scenario plugin turns on Epic's Toolset Registry plugin, with the plugins it needs: Python Editor Script Plugin, Editor Scripting Utilities and File Sandbox, and Data Validation on 5.9. On 5.6 and 5.7 there is no registry and nothing changes.
+1. Unreal 5.8. The Scenario plugin turns on Epic's Toolset Registry plugin, with the plugins it needs: Python Editor Script Plugin, Editor Scripting Utilities and File Sandbox. On 5.6 and 5.7 there is no registry and nothing changes.
 2. Enable **Model Context Protocol** in **Edit > Plugins** and start its server: its **Auto Start Server** setting (search for Model Context Protocol in the settings), or `-ModelContextProtocolStartServer` on the command line. It listens on port 8000 by default, path `/mcp`.
 3. Connect your agent to that server with Epic's own setup. The **Agent** page shows, under **Epic's Unreal MCP**, whether that server is running and on which port.
 
@@ -193,7 +193,7 @@ A call through Epic's server:
 - The quote rules are the same: single use, 120 seconds, bound to the exact request. Asking again with the same quote returns the same approval. A paid call is never retried. `SCENARIO_NO_SPEND=1` refuses before you are asked.
 - `ApplyResult` and `SaveChanges` follow **Change this project**, as on the Scenario MCP server.
 
-**Sizes**, on Unreal 5.8. Epic's `tools/list` is three tools, about 1.7 KB. `describe_toolset` for the Scenario toolset is about 11.6 KB (about 2,900 tokens), loaded only when the agent asks for it.
+**Sizes.** Epic's `tools/list` is three tools, about 1.7 KB. `describe_toolset` for the Scenario toolset is about 11.6 KB (about 2,900 tokens), loaded only when the agent asks for it.
 
 ## 9. Scripts and the command line
 

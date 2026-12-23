@@ -11,7 +11,7 @@ Start with **Settings > Diagnostics** in the Scenario Studio. **Copy diagnostics
 | "Plugin 'Scenario' failed to load because module 'ScenarioCore' could not be found" | The folder holds the plugin's source code, not a release zip. Replace `<Project>/Plugins/Scenario` with the zip for your Unreal version, or on macOS with Unreal 5.6 or 5.7 run the [installer](#the-installer-macos-with-unreal-56-or-57). |
 | No **Scenario** button in the toolbar | Check **Edit > Plugins > Scenario** is enabled, then restart. The Studio is also in **Window > Scenario Studio**. |
 | The plugin is enabled but nothing loads | The Output Log lists the failing module. The plugin needs the Interchange and glTF Exporter plugins, which ship with Unreal and are enabled with it. |
-| Unreal 5.8 and later: Python Editor Script Plugin, Editor Scripting Utilities, File Sandbox and Toolset Registry (and Data Validation on 5.9) are enabled after installing | From Unreal 5.8 the plugin requires Epic's Toolset Registry, so agents on Epic's Unreal MCP can use Scenario; the others are the registry's own dependencies. Keep them enabled. |
+| Unreal 5.8: Python Editor Script Plugin, Editor Scripting Utilities, File Sandbox and Toolset Registry are enabled after installing | On Unreal 5.8 the plugin requires Epic's Toolset Registry, so agents on Epic's Unreal MCP can use Scenario; the other three are the registry's own dependencies. Keep them enabled. |
 
 ### The installer (macOS with Unreal 5.6 or 5.7)
 

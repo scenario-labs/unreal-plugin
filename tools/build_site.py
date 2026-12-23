@@ -50,7 +50,7 @@ OG_IMAGE = "images/og.jpg"
 OG_ALT = "Scenario for Unreal Engine: a Mars outpost at dusk, made with Scenario in Unreal"
 SITE = ROOT / "docs/site"
 UPLUGIN = ROOT / "Plugins/Scenario/Scenario.uplugin"
-SUPPORTED = ("5.6", "5.7", "5.8", "5.9")
+SUPPORTED = ("5.6", "5.7", "5.8")
 # The systems release zips are built for, as their names spell them, and as people call them.
 PLATFORMS = {"Win64": "Windows", "Mac": "macOS"}
 # (Markdown file, page, label in the site navigation)
@@ -246,8 +246,7 @@ def panel_html(latest: dict | None, releases: str) -> str:
                  for p, engine, zip_ in rows(latest) if p == platform and zip_]
         missing = sorted((engine for p, engine in lack if p == platform), key=engine_order)
         if missing:
-            listed = missing[0] if len(missing) == 1 else f"{', '.join(missing[:-1])} and {missing[-1]}"
-            cells.append(f'<a class="panel-more" href="#installer">Unreal {listed}: no zip yet</a>')
+            cells.append(f'<a class="panel-more" href="#installer">Unreal {" and ".join(missing)}: no zip yet</a>')
         lines.append(f'    <dt>{label}</dt><dd>{" ".join(cells)}</dd>')
     body = "\n".join(lines)
     return (f'{head}  <p class="eyebrow" id="download">Download {html.escape(latest["version"])}</p>\n'
