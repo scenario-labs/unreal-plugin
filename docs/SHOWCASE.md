@@ -1,6 +1,6 @@
 # Scenario for Unreal Engine: user guide
 
-Scenario for Unreal Engine adds a Studio tab and a quick composer to the Unreal Editor that run Scenario's image, 3D, material, sky, audio and video models on your level. The Generate button shows the price before you click, and each result lands in the level as a native Unreal asset, in one undo step. You need Unreal Engine 5.6, 5.7 or 5.8 on Windows, or 5.8 on macOS, and a Scenario account on a plan with API access.
+Scenario for Unreal Engine adds a Studio tab and a quick composer to the Unreal Editor that run Scenario's image, 3D, material, sky, audio and video models on your level. The Generate button shows the price before you click, and each result lands in the level as a native Unreal asset, in one undo step. You need Unreal Engine 5.6, 5.7, 5.8 or 5.9 on Windows, or 5.8 or 5.9 on macOS, and a Scenario account on a plan with API access.
 
 <p class="cta"><a class="button" href="#install">Install</a> <a class="button-quiet" href="USER_GUIDE.md">Open the handbook</a> <a class="button-quiet" href="https://github.com/scenario-labs/unreal-plugin">Source on GitHub</a></p>
 
@@ -300,7 +300,7 @@ More: [Troubleshooting](TROUBLESHOOTING.md).
 
 ## Known limits
 
-- Downloads exist for Windows with Unreal 5.6, 5.7 and 5.8, and for macOS with Unreal 5.8. On macOS with Unreal 5.6 or 5.7, the installer builds the plugin on your Mac. There is no Linux version.
+- Downloads exist for Windows with Unreal 5.6, 5.7, 5.8 and 5.9, and for macOS with Unreal 5.8 and 5.9. On macOS with Unreal 5.6 or 5.7, the installer builds the plugin on your Mac. There is no Linux version.
 - Restyle captures the active level viewport only.
 - Kit worlds are flat ground with props; there is no landscape sculpting.
 
