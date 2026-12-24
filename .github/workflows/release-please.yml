@@ -65,7 +65,7 @@ jobs:
           TAG: ${{ steps.pending.outputs.tag_name }}
         run: echo "::notice::$TAG waits for its zips. Build the Windows zips, then run tools/release/attach.sh on a Mac (RELEASING.md); the next release PR opens once it is published."
 
-      - uses: googleapis/release-please-action@45996ed1f6d02564a971a2fa1b5860e934307cf7 # v5.0.0
+      - uses: googleapis/release-please-action@551209b7dd10cb61b2fbcdce28aa097d1e689759 # v5.0.3
         if: steps.pending.outputs.found == 'false'
         id: release-please
         with:
@@ -137,7 +137,7 @@ jobs:
           client-id: ${{ secrets.GH_ACTIONS_TOKEN_RETRIEVER_PUBLIC_REPO_CLIENT_ID }}
           private-key: ${{ secrets.GH_ACTIONS_TOKEN_RETRIEVER_PUBLIC_REPO_PRIVATE_KEY }}
 
-      - uses: googleapis/release-please-action@45996ed1f6d02564a971a2fa1b5860e934307cf7 # v5.0.0
+      - uses: googleapis/release-please-action@551209b7dd10cb61b2fbcdce28aa097d1e689759 # v5.0.3
         id: release-pr
         with:
           token: ${{ steps.app-token.outputs.token }}
