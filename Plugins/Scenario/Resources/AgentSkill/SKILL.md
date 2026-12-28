@@ -21,10 +21,10 @@ The Scenario plugin runs a local MCP server inside the Unreal Editor. Its tools 
 | --- | --- |
 | Make an asset (image, video, 3D, material, audio, sky), price it, import it, place it | these Scenario tools |
 | Edit actors, Blueprints, materials beyond the imported instance, Niagara, Sequencer, PCG, lighting, level layout | Epic's toolsets on Epic's Unreal MCP (`list_toolsets`, then `describe_toolset` on 5.8 or `describe_toolsets` on 5.9, then `call_tool`) |
-| Know how to do it well in the engine (budgets, numbers, traps, review loops) | the Unreal Engine expert skills (`scenario-unreal-expert` when installed from scenario-labs/skills, `unreal-expert` when installed under their short names, and their domain skills) |
+| Know how to do it well in the engine (budgets, numbers, traps, review loops) | the Unreal Engine expert skills (`scenario-unreal-expert` when installed from [scenario-labs/skills](https://github.com/scenario-labs/skills), `unreal-expert` when installed under their short names, and their domain skills) |
 | Something no tool covers | `execute_python` (needs the "Run Python" permission), then the engine's Python |
 
-Scenario tools never edit what they did not create. The result of a Scenario job is a normal asset: after it lands, hand it to Epic's toolsets or the expert skills.
+Scenario tools never edit what they did not create. The result of a Scenario job is a normal asset: after it lands, read what the apply result says was created (`created_assets`, `spawned_actors`, `checks`), then hand it to Epic's toolsets or the expert skills. Start with `scenario-unreal-pipeline-automation`: the plugin has done the import, so begin its intake of generated assets at step 2 (count and classes). Then `scenario-unreal-materials` (surfaces), `scenario-unreal-lighting-rendering` (skies) or `scenario-unreal-world-building` (placement).
 
 ## Tool order
 
@@ -47,7 +47,8 @@ Workflows follow the same shape: `list_workflows`, `workflow_schema`, `estimate_
 - Pass the quote's `cu_cost_exact` as `approved_cost`. Your own reading of a price is not an approval; the server checks the quote.
 - Paid calls are never retried. If a job's state is `unknown` or `submitting`, call `recover_local_job` with `action: "check"`. Never send the same request again to "try once more": it may pay twice. Only the user can mark a request as not sent.
 - `Declined` means the user refused this spend in the editor. Do not retry it.
-- The plugin sets no CU cap. Tell the user what you are about to spend when it is more than a few CU, and prefer cheap models and low settings for tests.
+- Tell the user the exact price and ask before every paid call; one yes can cover a batch whose total you gave. The editor asks for them only when **Approve each spend here** is on (Agent page, off by default) or the call comes through Epic's registry: `person_approves_each_spend` in `scenario_status` says so. If the quote expires while you wait, estimate again.
+- The plugin sets no CU cap. Prefer cheap models and low settings for tests.
 
 ## Landing results
 
@@ -74,7 +75,7 @@ User: "Put a mossy stone well next to the selected house."
 1. `scene_summary` to see the selection and camera.
 2. `list_models` `{ "lane": "3d" }`, take the first lane pick; `model_schema` on it.
 3. `estimate_cost` `{ "model_id": "<pick>", "parameters": { "prompt": "mossy medieval stone well, <unreal_ready_prompt>" } }` returns `quote_id: q_1a2b`, `cu_cost_exact: "12"`.
-4. Tell the user: "This costs 12 CU." Then `generate` `{ "quote_id": "q_1a2b", "approved_cost": "12" }`.
+4. Ask the user: "This costs 12 CU. Go ahead?" On a yes, `generate` `{ "quote_id": "q_1a2b", "approved_cost": "12" }`.
 5. `wait_for_job` `{ "job_id": "<job_id>" }` until `delivered`.
 6. `prepare_result_application` `{ "job_id": "<job_id>", "purpose": "place", "placement": "at_location", "location": [x, y, z] }` with a point beside the house from `object_detail`.
 7. `apply_result_application`, report the created asset and actor, and ask before `save_changes`.
@@ -86,7 +87,7 @@ The kit tools lay Scenario results out for you: `build_world`, `dress_world`, `m
 Work in this order so generation time overlaps with building:
 
 1. `scenario_status` and `kit_status`.
-2. Pick a theme and write every prompt. Then `estimate_cost` for each asset and `generate` them all at once (each quote lasts 120 s, so generate right after its estimate). Tell the person the total first.
+2. Pick a theme and write every prompt. Then `estimate_cost` for each asset and `generate` them all at once (each quote lasts 120 s, so generate right after its estimate). Tell the person the total and ask first.
 3. While the jobs run: `build_world` (or `dress_template`).
 4. `wait_for_job` each job, then `prepare_result_application` with purpose `import` and `apply_result_application`. Keep the paths from `created_assets`: the static mesh for 3D (its import folder also works), the material instance for materials, the material or texture for skies, the sound wave for audio.
 5. Lay out with the kit tool, then look with `screenshot_viewport` and its `camera` (the player's eye from the start, an aerial view) so the person's viewport stays put. Fix what looks wrong (`front_yaw`, `height_m`, `seed`), and tell the person what to do next (press Play, open the MP4). After `play_level`, call `kit_status` a few seconds later: it reports the player character once it has spawned.
