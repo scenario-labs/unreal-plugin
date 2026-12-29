@@ -1,5 +1,13 @@
 # Changelog
 
+## [0.4.1](https://github.com/scenario-labs/unreal-plugin/compare/unreal-plugin-v0.4.0...unreal-plugin-v0.4.1) (2026-12-29)
+
+
+### Documentation
+
+* **agent:** add the spend approval rule and the expert skill handoff to the agent skill ([#58](https://github.com/scenario-labs/unreal-plugin/issues/58)) ([82a65ce](https://github.com/scenario-labs/unreal-plugin/commit/82a65ceb280da8de544483cbdee5c1637b1f6ccc))
+* **docs:** list Unreal Engine 5.9 on the site and in the README ([#56](https://github.com/scenario-labs/unreal-plugin/issues/56)) ([4edd145](https://github.com/scenario-labs/unreal-plugin/commit/4edd145bccba0b5e49d50af60e6ce017eb66d6af))
+
 ## [0.4.0](https://github.com/scenario-labs/unreal-plugin/compare/unreal-plugin-v0.3.2...unreal-plugin-v0.4.0) (2026-12-23)
 
 
