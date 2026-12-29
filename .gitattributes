@@ -1,5 +1,13 @@
+* text=auto eol=lf
 # Batch files run by cmd.exe keep Windows line endings, in checkouts and in GitHub's source zips.
 *.bat text eol=crlf
+# Binary files: never converted, diffed or merged as text.
+*.png binary
+*.jpg binary
+*.gif binary
+*.webp binary
+*.mp4 binary
+*.m4a binary
 # The showcase's media (films, clips, pictures, sounds) live in Git LFS, so the
 # history keeps only small pointers. The Pages workflow fetches them.
 docs/media/outpost/*.mp4 filter=lfs diff=lfs merge=lfs -text
