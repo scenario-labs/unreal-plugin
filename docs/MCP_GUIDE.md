@@ -132,7 +132,7 @@ Ask: "Put a mossy stone well next to the selected house."
 1. `scenario_status`, then `scene_summary` to find the selection and the camera.
 2. `list_models` `{ "lane": "3d" }` and `model_schema` on the first pick.
 3. `estimate_cost` `{ "model_id": "<pick>", "parameters": { "prompt": "mossy medieval stone well, <unreal_ready_prompt>" } }` returns a `quote_id` and `cu_cost_exact`.
-4. The agent tells you the price, then calls `generate` `{ "quote_id": "...", "approved_cost": "<cu_cost_exact>" }`.
+4. The agent tells you the price and, once you agree, calls `generate` `{ "quote_id": "...", "approved_cost": "<cu_cost_exact>" }`.
 5. `wait_for_job` until `delivered` is true.
 6. `prepare_result_application` with `purpose: "place"`, `placement: "at_location"` and a point beside the house from `object_detail`.
 7. `apply_result_application`. With changes off, you click **Approve** in the editor.
