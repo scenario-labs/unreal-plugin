@@ -24,7 +24,7 @@ The Scenario plugin runs a local MCP server inside the Unreal Editor. Its tools 
 | Know how to do it well in the engine (budgets, numbers, traps, review loops) | the Unreal Engine expert skills (`scenario-unreal-expert` when installed from [scenario-labs/skills](https://github.com/scenario-labs/skills), `unreal-expert` when installed under their short names, and their domain skills) |
 | Something no tool covers | `execute_python` (needs the "Run Python" permission), then the engine's Python |
 
-Scenario tools never edit what they did not create. The result of a Scenario job is a normal asset: after it lands, read what the apply result says was created (`created_assets`, `spawned_actors`, `checks`), then hand it to Epic's toolsets or the expert skills. Start with `scenario-unreal-pipeline-automation`: the plugin has done the import, so begin its intake of generated assets at step 2 (count and classes). Then `scenario-unreal-materials` (surfaces), `scenario-unreal-lighting-rendering` (skies) or `scenario-unreal-world-building` (placement).
+Scenario tools never edit what they did not create. The result of a Scenario job is a normal asset: after it lands, read what the apply result says was created (`created_assets`, `spawned_actors`, `checks`), then hand it to Epic's toolsets or the expert skills. Start with `scenario-unreal-pipeline-automation`: the plugin has done the import, so begin its intake of generated assets at step 2. Then `scenario-unreal-materials` (surfaces), `scenario-unreal-lighting-rendering` (skies) or `scenario-unreal-world-building` (placement).
 
 ## Tool order
 
